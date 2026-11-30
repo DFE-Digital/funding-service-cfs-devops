@@ -1,0 +1,672 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "type": "string"
+        },
+        "parentBusinessTag": {
+            "type": "string"
+        },
+        "portfolioTag": {
+            "type": "string"
+        },
+        "productTag": {
+            "type": "string"
+        },
+        "serviceLineTag": {
+            "type": "string"
+        },
+        "apiHostingPlanNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the hosting plan for the api applications"
+            }
+        },
+        "apiHostingPlanSku": {
+            "type": "string",
+            "defaultValue": "PremiumV2",
+            "metadata": {
+                "description": "The hosting plans pricing tier and instance size. Check details at https://azure.microsoft.com/en-us/pricing/details/app-service/"
+            }
+        },
+        "apiHostingPlanCapacity": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The number of instances of the hosting plans to run"
+            }
+        },
+        "apiHostingPlanSize": {
+            "type": "string",
+            "defaultValue": "1",
+            "metadata": {
+                "description": "The size of the instances of the hosting plans to run"
+            }
+        },
+        "apiHostingPlanKind": {
+            "type": "string",
+            "defaultValue": "windows",
+            "allowedValues": [
+                "windows",
+                "linux"
+            ],
+            "metadata": {
+                "description": "the underlying OS used by the hosting plan"
+            }
+        },
+        "functionHostingPlanNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the hosting plan for the functions"
+            }
+        },
+        "functionHostingPlanSize": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "maxValue": 3,
+            "metadata": {
+                "description": "The size of the premium function hosting plan"
+            }
+        },
+        "functionNumberofWorkers": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium function hosting plan"
+            }
+        },
+        "functionMaximumElasticWorkerCount": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium function hosting plan"
+            }
+        },
+        "calcEngineHostingPlanNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the hosting plan for calc engine"
+            }
+        },
+        "calcEngineHostingPlanSize": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "maxValue": 3,
+            "metadata": {
+                "description": "The size of the premium calcengine hosting plan"
+            }
+        },
+        "calcEngineNumberofWorkers": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium calc engine hosting plan"
+            }
+        },
+        "calcEngineMaximumElasticWorkerCount": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium calc engine hosting plan"
+            }
+        },
+        "sharedServiceBusNamespaceNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the shared service bus namespace"
+            }
+        },
+        "keyVaultNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name for the key vault"
+            }
+        },
+        "accessPoliciesPR": {
+            "type": "object",
+            "defaultValue": {
+                "list": []
+            },
+            "metadata": {
+                "description": "An object containing a list of objects with the following schema: https://docs.microsoft.com/en-us/azure/templates/microsoft.keyvault/2018-02-14/vaults#AccessPolicyEntry"
+            }
+        },
+        "logAnalyticsWorkspaceName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name for the shared log analytics workspace"
+            }
+        },
+        "sqlServerName": {
+            "type": "string",
+            "metadata": {
+                "description": "The name of the shared sql server"
+            }
+        },
+        "dfeT1VNetResourceGroupName": {
+            "type": "string",
+            "metadata": {
+                "description": "DfE T1 VNet Resource Group"
+            }
+        },
+        "dfeT1VirtualNetworkName": {
+            "type": "string",
+            "metadata": {
+                "description": "DfE T1 Virtual Network"
+            }
+        },
+        "funcsSubnetNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "Functions PR Subnet on DfE T1 VNet"
+            }
+        },
+        "appSrvSubnetNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "CFS App Service PR Subnet on DfE T1 VNet"
+            }
+        },
+        "calcEngineFASubnetNamePR": {
+            "type": "string",
+            "metadata": {
+                "description": "CalcEngine FA PR Subnet on DfE T1 VNet"
+            }
+        },
+        "funcsSubnetName": {
+            "type": "string",
+            "defaultValue": "snet-t-t1in-funcs-shared",
+            "metadata": {
+                "description": "Functions Subnet on DfE T1 VNet"
+            }
+        },
+        "appSrvSubnetName": {
+            "type": "string",
+            "defaultValue": "asp-t1in-cfsapi-v2",
+            "metadata": {
+                "description": "CFS App Service Subnet on DfE T1 VNet"
+            }
+        },
+        "calcEngineFASubnetName": {
+            "type": "string",
+            "defaultValue": "snet-t-t1in-calcenginefa",
+            "metadata": {
+                "description": "CalcEngine FA Subnet on DfE T1 VNet"
+            }
+        },
+        "cosmosAccountName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the comos database account"
+            }
+        },
+        "cosmosFirewallEnabled": {
+            "type": "bool",
+            "defaultValue": true,
+            "metadata": {
+                "description": "When true, enable the firewall, otherwise disable the firewall"
+            }
+        },
+        "cosmosIPRules": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+                "description": "A list of IPs to add as firewall rules on the cosmos db account"
+            }
+        },
+        "cosmosBackupIntervalInMinutes": {
+            "type": "int",
+            "defaultValue": 480
+        },
+        "cosmosBackupRetentionIntervalInHours": {
+            "type": "int",
+            "defaultValue": 168
+        },
+        "allowCosmosDBFuncsSubnet": {
+            "type": "bool",
+            "metadata": {
+                "description": "Allow Funcs Subnet Cosmos Virtual Network Access"
+            }
+        },
+        "graphAccountName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the cosmos account containing the graph instance"
+            }
+        },
+        "graphAccountDefaultConsistencyLevel": {
+            "type": "string",
+            "metadata": {
+                "description": "The default consistency level for the graph account"
+            }
+        }
+    },
+    "variables": {
+        "fundingBuildingBlocksUrl": "https://raw.githubusercontent.com/DFE-Digital/funding-platform-building-blocks/main/templates/",
+        "cosmossubnetResourceIdList": [
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetName'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetName'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetNamePR'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetNamePr'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetNamePR'))]"
+        ]
+    },
+    "resources": [
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "apiHostingPlanPR",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'app-service-plan.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "appServicePlanName": {
+                        "value": "[parameters('apiHostingPlanNamePR')]"
+                    },
+                    "aspSize": {
+                        "value": "[parameters('apiHostingPlanSize')]"
+                    },
+                    "aspInstances": {
+                        "value": "[parameters('apiHostingPlanCapacity')]"
+                    },
+                    "appServicePlanKind": {
+                        "value": "[parameters('apiHostingPlanKind')]"
+                    },
+                    "nonASETier": {
+                        "value": "[parameters('apiHostingPlanSku')]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('apiHostingPlanNamePR'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "functionHostingPlanPR",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'azure-functions-premium-plan.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "hostingPlanName": {
+                        "value": "[parameters('functionHostingPlanNamePR')]"
+                    },
+                    "hostingPlanSize": {
+                        "value": "[parameters('functionHostingPlanSize')]"
+                    },
+                    "hostingPlanWorkerCount": {
+                        "value": "[parameters('functionNumberofWorkers')]"
+                    },
+                    "hostingPlanMaxWorkerCount": {
+                        "value": "[parameters('functionMaximumElasticWorkerCount')]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('functionHostingPlanNamePR'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "calcEngineHostingPlanPR",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'azure-functions-premium-plan.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "hostingPlanName": {
+                        "value": "[parameters('calcEngineHostingPlanNamePR')]"
+                    },
+                    "hostingPlanSize": {
+                        "value": "[parameters('calcEngineHostingPlanSize')]"
+                    },
+                    "hostingPlanWorkerCount": {
+                        "value": "[parameters('calcEngineNumberofWorkers')]"
+                    },
+                    "hostingPlanMaxWorkerCount": {
+                        "value": "[parameters('calcEngineMaximumElasticWorkerCount')]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('calcEngineHostingPlanNamePR'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedServiceBusNamespacePR",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "serviceBusNamespaceName": {
+                        "value": "[parameters('sharedServiceBusNamespaceNamePR')]"
+                    },
+                    "serviceBusSku": {
+                        "value": "Standard"
+                    }
+                }
+            }
+        },
+        {
+              "apiVersion": "2019-05-01",
+          "name": "sharedServiceBusNamespaceDiagnostics",
+          "type": "Microsoft.Resources/deployments",
+          "dependsOn": [
+            "sharedServiceBusNamespacePR"
+          ],
+          "properties": {
+              "mode": "Incremental",
+              "templateLink": {
+                  "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus-diagnostics.json')]",
+                  "contentVersion": "1.0.0.0"
+              },
+            "parameters": {
+                "ServiceBusName": {
+                    "value": "[parameters('sharedServiceBusNamespaceNamePR')]"
+                },
+                    "sharedWorkspaceID": {
+                        "value": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('sharedServiceBusNamespaceNamePR'),'-DiagSettings')]"
+                    },
+                    "enableRetentionPolicy": {
+                        "value": true
+                    },
+                    "enableAllMetrics": {
+                        "value": true
+                    },
+                    "enableOperationalLogs": {
+                        "value": true
+                    },
+                    "enableVNetAndIPFilteringLogs": {
+                        "value": true
+                    }
+            }
+          }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedKeyVault",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'keyvault.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "keyVaultName": {
+                        "value": "[parameters('keyVaultNamepr')]"
+                    },
+                    "keyVaultAccessPolicies": {
+                        "value": "[parameters('accessPoliciespr').list]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('keyVaultNamepr'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]"
+                    },
+                    "auditEventSetting": {
+                        "value": true
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    },
+                    "enabledForTemplateDeployment": {
+                        "value": true
+                    },
+                    "enableSoftDelete": {
+                        "value": true
+                    },
+                    "enablePurgeProtection": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Sql/servers/virtualNetworkRules",
+            "apiVersion": "2021-11-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/CFSFuncsSubnetPR')]",
+            "properties": {
+                "virtualNetworkSubnetId": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetNamePR'))]"
+                }
+        },        
+        {
+            "type": "Microsoft.Sql/servers/virtualNetworkRules",
+            "apiVersion": "2021-11-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/CFSCalcEngFASubnetPR')]",
+            "properties": {
+                "virtualNetworkSubnetId": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetNamePR'))]"
+                }
+        },
+        {
+            "type": "Microsoft.Sql/servers/virtualNetworkRules",
+            "apiVersion": "2021-11-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/CFSAppSrvSubnetPR')]",
+            "properties": {
+                "virtualNetworkSubnetId": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetNamePR'))]"
+                }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosAccount",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-backup.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "cosmosDbName": {
+                        "value": "[parameters('cosmosAccountName')]"
+                    },
+                    "cosmosDbType": {
+                        "value": "GlobalDocumentDB"
+                    },
+                    "defaultConsistencyLevel": {
+                        "value": "Session"
+                    },
+                    "enableVirtualNetworkFilter": {
+                        "value": false
+                    },
+                    "ipRules": {
+                        "value": "[if(parameters('cosmosFirewallEnabled'), parameters('cosmosIPRules'), json('[]'))]"
+                    },
+                    "subnetResourceIdList": {
+                        "value": "[if(parameters('allowCosmosDBFuncsSubnet'), variables('cosmossubnetResourceIdList'), json('[]'))]"
+                    },
+                    "backupIntervalInMinutes": {
+                        "value": "[parameters('cosmosBackupIntervalInMinutes')]"
+                    },
+                    "backupRetentionIntervalInHours": {
+                        "value": "[parameters('cosmosBackupRetentionIntervalInHours')]"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosGraphAccount",
+            "condition": "[greater(length(parameters('graphAccountName')), 0)]",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-gremlin-API-backup.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "cosmosDbName": {
+                        "value": "[parameters('graphAccountName')]"
+                    },
+                    "defaultConsistencyLevel": {
+                        "value": "[parameters('graphAccountDefaultConsistencyLevel')]"
+                    },
+                    "ipRules": {
+                        "value": "[if(parameters('cosmosFirewallEnabled'), parameters('cosmosIPRules'), json('[]'))]"
+                    },
+                    "subnetResourceIdList": {
+                        "value": "[if(parameters('allowCosmosDBFuncsSubnet'), variables('cosmossubnetResourceIdList'), json('[]'))]"
+                    },
+                    "backupIntervalInMinutes": {
+                        "value": "[parameters('cosmosBackupIntervalInMinutes')]"
+                    },
+                    "backupRetentionIntervalInHours": {
+                        "value": "[parameters('cosmosBackupRetentionIntervalInHours')]"
+                    }
+                }
+            }
+        }
+    ]
+}

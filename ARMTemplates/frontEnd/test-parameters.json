@@ -1,0 +1,123 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "value": "Dev"
+        },
+        "parentBusinessTag": {
+            "value": "Funding and Allocations"
+        },
+        "portfolioTag": {
+            "value": "Education and Skills Funding Agency"
+        },
+        "productTag": {
+            "value": "Calculate Funding Service (CFS)"
+        },
+        "serviceLineTag": {
+            "value": "Funding"
+        },
+        "environmentKey": {
+            "value": "dev"
+        },
+        "productVersion": {
+            "value": "v2"
+        },
+        "aadClientId": {
+            "value": "FrontEndClientID"
+        },
+        "aadClientSecret": {
+            "value": "0123456789"
+        },
+        "aadDomain": {
+            "value": "aAADDomain"
+        },
+        "aadEnabled": {
+            "value": "true"
+        },
+        "aadGroups": {
+            "value": "aAADgroup"
+        },
+        "aadInstance": {
+            "value": "anInstance"
+        },
+        "aadAuthIssuer": {
+            "value": "sts.windows.net"
+        },
+        "aadTenantId": {
+            "value": "aTennantID"
+        },
+        "adminGroupId": {
+            "value": "aGroupID"
+        },
+        "AzureConfigurationConnectionString": {
+            "value": "aConnectionString"
+        },
+        "healthCheckKey": {
+            "value": "aKey"
+        },
+        "frontendIpSecurityRestrictions": {
+            "value": []
+        },
+        "sharedResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "sharedKeyVaultName": {
+            "value": "aKeyVault"
+        },
+        "providerProfilingApiUrl": {
+            "value": "aURL"
+        },
+        "providerProfilingAzureBearerTokenUrl": {
+            "value": "tokenURL"
+        },
+        "providerProfilingAzureBearerTokenGrantType": {
+            "value": "grantType"
+        },
+        "providerProfilingAzureBearerTokenScope": {
+            "value": "tokenScope"
+        },
+        "providerProfilingAzureBearerTokenClientId": {
+            "value": "clientID"
+        },
+        "addCerttoFrontendAppService": {
+            "value": false
+        },
+        "frontendAppCertName": {
+            "value": "aCert"
+        },    
+        "frontendAppHostName": {
+            "value": "FrontendURL"
+        },
+        "frontendAppCertificateThumbprint": {
+            "value": "certThumbprint"
+        },
+        "authenticationMode": {
+            "value": "typeA"
+        },
+        "IdentityServerOptionsAuthority": {
+            "value": "URL"
+        },
+        "IdentityServerOptionsSecret": {
+            "value": "optionsSecret"
+        },
+        "IdentityServerOptionsClientId": {
+            "value": "clientID"
+        },
+        "logAnalyticsWorkspaceName": {
+            "value": "aLogAnalytics"
+        },
+        "intFrontEndAStoVNet": {
+            "value": false
+        },
+        "dfeT1VNetResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "dfeT1VirtualNetworkName": {
+            "value": "aVirtualNetwork"
+        },
+        "appSrvSubnetName": {
+            "value": "aSubnet"
+        }
+    }
+}

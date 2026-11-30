@@ -1,0 +1,78 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "value": "Dev"
+        },
+        "parentBusinessTag": {
+            "value": "Funding and Allocations"
+        },
+        "portfolioTag": {
+            "value": "Education and Skills Funding Agency"
+        },
+        "productTag": {
+            "value": "Calculate Funding Service (CFS)"
+        },
+        "serviceLineTag": {
+            "value": "Funding"
+        },
+        "apiHostingPlanNamePR": {
+            "value": "anApiHostingPlanPR"
+        },
+        "functionHostingPlanNamePR": {
+            "value": "aFunctionHostingPlanPR"
+        },
+        "calcEngineHostingPlanNamePR": {
+            "value": "aCalcFunctionHostingPlanPR"
+        },
+        "sharedServiceBusNamespaceNamePR": {
+            "value": "aSharedServiceBusNamespace"
+        },
+        "keyVaultNamePR": {
+            "value": "prKeyVault"
+        },
+        "logAnalyticsWorkspaceName": {
+            "value": "ASharedLogAnalyticsNamespace"
+        },
+        "sqlServerName": {
+            "value": "aSecertP@ssword1"
+        },            
+        "dfeT1VNetResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "dfeT1VirtualNetworkName":{
+            "value": "aVirtualNetwork"
+        },
+        "funcsSubnetNamePR": {
+            "value": "aSubnet"
+        },
+        "appSrvSubnetNamePR": {
+            "value": "aSubnet"
+        },
+        "calcEngineFASubnetNamePR": {
+            "value": "aSubnet"
+        },
+        "funcsSubnetName": {
+            "value": "aSubnet"
+        },
+        "appSrvSubnetName": {
+            "value": "aSubnet"
+        },
+        "calcEngineFASubnetName": {
+            "value": "aSubnet"
+        },
+        "cosmosAccountName": {
+            "value": "acosmosaccount"
+        },
+        "graphAccountName": {
+            "value": "agraphcosmosaccount"
+        },
+        "graphAccountDefaultConsistencyLevel": {
+            "value": "Session"
+        }, 
+        "allowCosmosDBFuncsSubnet": {
+            "value": false
+        }
+    }
+}

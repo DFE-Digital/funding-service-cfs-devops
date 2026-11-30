@@ -1,0 +1,11 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs/CalculateFunding-DevOps/v16
+/.vs/slnx.sqlite
+/.vs/VSWorkspaceState.json
+/.vs/CalculateFunding-DevOps/config/applicationhost.config
+/.vs/slnx.sqlite-journal
+/.vs/ProjectSettings.json
+ARMTemplates/shared/msdn-parameters.json

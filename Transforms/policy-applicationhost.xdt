@@ -1,0 +1,38 @@
+<configuration xmlns:xdt="http://schemas.microsoft.com/XML-Document-Transform">
+  <system.webServer xdt:Transform="InsertIfMissing">
+    <security xdt:Transform="InsertIfMissing">
+        <requestFiltering removeServerHeader="true" xdt:Transform="SetAttributes(removeServerHeader)" />
+    </security>
+    <httpProtocol xdt:Transform="InsertIfMissing">
+      <customHeaders xdt:Transform="Remove" />
+      <customHeaders xdt:Transform="InsertIfMissing" >
+        <remove name="Server" />
+        <remove name="X-Powered-By" />
+        <add name="Strict-Transport-Security" value="max-age=31536000; includeSubDomains" />
+        <add name="X-Content-Type-Options" value="nosniff" />
+        <add name="X-Frame-Options" value="sameorigin" />
+		<add name="Content-Security-Policy" value="script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.clarity.ms https://www.clarity.ms/* https://*.clarity.ms;
+            script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://www.clarity.ms https://www.clarity.ms/* https://*.clarity.ms;
+			default-src 'self'; 
+            connect-src 'self' https://www.clarity.ms https://www.clarity.ms/* https://*.clarity.ms https://login.microsoftonline.com/ 
+            https://app-t1dv-policy-v2.azurewebsites.net https://app-t1te-policy-v2.azurewebsites.net 
+            https://app-t1in-policy-v2.azurewebsites.net https://app-t1in-policy-pr.azurewebsites.net 
+            https://app-t1sb-policy-v2.azurewebsites.net https://app-t1pp-policy-v2.azurewebsites.net 
+            https://app-t1pr-policy-v2.azurewebsites.net;
+            style-src 'self' 'unsafe-inline';
+            img-src 'self';
+            base-uri 'self';
+            form-action 'self';
+            font-src 'self';
+            frame-src 'none';
+            frame-ancestors 'none';
+            media-src 'none';
+            object-src 'none';
+            manifest-src 'none';
+            worker-src 'none';
+            prefetch-src 'none';"/>
+		<add name="X-XSS-Protection" value="0" />
+      </customHeaders>
+    </httpProtocol>
+  </system.webServer>
+</configuration>

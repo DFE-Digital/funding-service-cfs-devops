@@ -1,0 +1,63 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "value": "Dev"
+        },
+        "parentBusinessTag": {
+            "value": "Funding and Allocations"
+        },
+        "portfolioTag": {
+            "value": "Education and Skills Funding Agency"
+        },
+        "productTag": {
+            "value": "Calculate Funding Service (CFS)"
+        },
+        "serviceLineTag": {
+            "value": "Funding"
+        },
+        "environmentKey": {
+            "value": "dev"
+        },
+        "productVersion": {
+            "value": "v2"
+        },
+        "FUNCTIONS_EXTENSION_VERSION": {
+            "value": "~3"
+        },
+        "functionHostingPlanName": {
+            "value": "afunctionHostingPlanName"
+        },		
+        "keyVaultName": {
+            "value": "aKeyVaultInstance"
+        },
+        "applicationInsightsName": {
+            "value": "anAppInsightsInstance"
+        },
+        "logAnalyticsWorkspaceName": {
+            "value": "alogAnalyticsWorkspace"
+        },
+        "dfeT1VNetResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "dfeT1VirtualNetworkName":{
+            "value": "aVirtualNetwork"
+        },
+        "intNotificationsFAtoVNet": {
+            "value": false
+        },
+        "appSrvSubnetName": {
+            "value": "aSubnet"
+        },
+        "calcEngineFASubnetName": {
+            "value": "aSubnet"
+        },
+        "funcsSubnetName": {
+            "value": "aSubnet"
+        },
+        "ipSecurityRestrictionsEnabledFA": {
+            "value": false
+        }
+    }
+}

@@ -1,0 +1,714 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "type": "string"
+        },
+        "parentBusinessTag": {
+            "type": "string"
+        },
+        "portfolioTag": {
+            "type": "string"
+        },
+        "productTag": {
+            "type": "string"
+        },
+        "serviceLineTag": {
+            "type": "string"
+        },
+        "environmentKey": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the environment"
+            }
+        },
+        "productVersion": {
+            "type": "string",
+            "metadata": {
+                "description": "Product Version"
+            }
+        },
+        "applicationInsightsName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the shared app insights instance"
+            }
+        },
+        "appServiceLogRetentionDays": {
+            "type": "string",
+            "metadata": {
+                "description": "The number of days to keep http logs for"
+            }
+        },
+        "sendWebLogsToStorage": {
+            "type": "bool",
+            "metadata": {
+                "description": "Enable sending web logs to a storage account"
+            }
+        },
+        "apiHostingPlanName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of shared api hosting plan"
+            }
+        },
+        "keyVaultName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the shared key vault instance"
+            }
+        },
+        "sharedLogStorageName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the shared storage account for logs"
+            }
+        },
+        "Http5xxTH": {
+            "type": "string",
+            "defaultValue": "0",
+            "metadata": {
+                "description": "No of HTTP 5xx error(s) threshold"
+            }
+        },
+        "Http401TH": {
+            "type": "string",
+            "defaultValue": "0",
+            "metadata": {
+                "description": "No of HTTP 4xx error(s) threshold"
+            }
+        },
+        "HttpResponseTimeTH": {
+            "type": "string",
+            "defaultValue": "2",
+            "metadata": {
+                "description": "HTTP Response time threshold"
+            }
+        },
+        "frontendIpSecurityRestrictions": {
+            "type": "array",
+            "metadata": {
+                "description": "Frontend Allowed IP address"
+            }
+        },
+        "enablePlatformAuthEditor": {
+            "type": "bool",
+            "metadata": {
+                "description": "Should platform authentication be enabled"
+            },
+            "defaultValue": true
+        },
+        "aadClientId": {
+            "type": "string",
+            "metadata": {
+                "description": "Client id of ad application"
+            }
+        },
+        "aadClientSecret": {
+            "type": "string",
+            "metadata": {
+                "description": "Client secret of ad application"
+            }
+        },
+        "aadDomain": {
+            "type": "string",
+            "metadata": {
+                "description": "Domain name for ad application"
+            }
+        },
+        "aadEnabled": {
+            "type": "string",
+            "metadata": {
+                "description": "Enable authentication"
+            },
+            "defaultValue": "true"
+        },
+        "aadInstance": {
+            "type": "string",
+            "metadata": {
+                "description": "AD instance url for application"
+            }
+        },
+        "aadAuthIssuer": {
+            "type": "string",
+            "metadata": {
+                "description": "The issuer for the platform level auth AAD provider"
+            }
+        },
+        "aadTenantId": {
+            "type": "string",
+            "metadata": {
+                "description": "Tenant id of ad application"
+            }
+        },
+        "adminGroupId": {
+            "type": "string",
+            "metadata": {
+                "description": "The id of the AAD group containing admin users"
+            }
+        },
+        "logAnalyticsWorkspaceName": {
+            "type": "string",
+            "metadata": {
+                "description": "Log Analytics Workspace Name"
+            }
+        },
+        "intEditorAStoVNet": {
+            "type": "bool",
+            "metadata": {
+                "description": "Integrate Publishing Api to Virtual Network"
+            }
+        },
+        "dfeT1VNetResourceGroupName": {
+            "type": "string",
+            "metadata": {
+                "description": "DfE T1 VNet Resource Group"
+            }
+        },
+        "dfeT1VirtualNetworkName": {
+            "type": "string",
+            "metadata": {
+                "description": "DfE T1 Virtual Network"
+            }
+        },
+        "appSrvSubnetName": {
+            "type": "string",
+            "metadata": {
+                "description": "CFS App Service Subnet on DfE T1 VNet"
+            }
+        }
+    },
+    "variables": {
+        "fundingBuildingBlocksUrl": "https://raw.githubusercontent.com/DFE-Digital/funding-platform-building-blocks/main/templates/",
+        "editorAppName": "[concat('app-', parameters('environmentKey'), '-fdzeditor-', parameters('productVersion'))]",
+        "editorHttpLogContainerName": "[concat(variables('editorAppName'), '-webserver-logs')]",
+        "actionGroupName": "cfs-alerting",
+        "alertRules": [
+            {
+                "MetricName": "Http5xx",
+                "Operator": "GreaterThan",
+                "Threshold": "[parameters('Http5xxTH')]",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/sites",
+                "ResourceName": "[variables('editorAppName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "Http401",
+                "Operator": "GreaterThan",
+                "Threshold": "[parameters('Http401TH')]",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/sites",
+                "ResourceName": "[variables('editorAppName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "HttpResponseTime",
+                "Operator": "GreaterThan",
+                "Threshold": "[parameters('HttpResponseTimeTH')]",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/sites",
+                "ResourceName": "[variables('editorAppName')]",
+                "WindowSize": "PT5M"
+            }
+        ]
+    },
+    "resources": [
+        {
+            "apiVersion": "2017-05-10",
+            "name": "editorAppService",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'app-service-zero-downtime-deploy.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "appServiceName": {
+                        "value": "[variables('editorAppName')]"
+                    },
+                    "appServicePlanName": {
+                        "value": "[parameters('apiHostingPlanName')]"
+                    },
+                    "appServicePlanResourceGroup": {
+                        "value": "[resourceGroup().name]"
+                    },
+                    "appKind": {
+                        "value": "web"
+                    },
+                    "use32BitWorkerProcess": {
+                        "value": false
+                    },
+                    "http20Enabled": {
+                        "value": true
+                    },
+                    "minTlsVersion": {
+                        "value": "1.3"
+                    },
+                    "settingName": {
+                        "value": "[concat(variables('editorAppName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]"
+                    },
+                    "appServiceHTTPLogsSetting": {
+                        "value": true
+                    },
+                    "appServiceConsoleLogsSetting": {
+                        "value": true
+                    },
+                    "appServiceAppLogsSetting": {
+                        "value": true
+                    },
+                    "appServiceAuditLogsSetting": {
+                        "value": true
+                    },
+                    "appServiceIPSecAuditLogsSetting": {
+                        "value": true
+                    },
+                    "appServicePlatformLogsSetting": {
+                        "value": true
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    },		
+                    "appServiceAppSettings": {
+                        "value": [
+                            {
+                                "name": "APPINSIGHTS_INSTRUMENTATIONKEY",
+                                "value": "[reference(resourceId('Microsoft.Insights/components', parameters('applicationInsightsName')), '2015-05-01').InstrumentationKey]"
+                            },
+                            {
+                                "name": "ApplicationInsights:InstrumentationKey",
+                                "value": "[reference(resourceId('Microsoft.Insights/components', parameters('applicationInsightsName')), '2015-05-01').InstrumentationKey]"
+                            },
+                            {
+                                "name": "ApplicationInsightsOptions:InstrumentationKey",
+                                "value": "[reference(resourceId('Microsoft.Insights/components', parameters('applicationInsightsName')), '2015-05-01').InstrumentationKey]"
+                            },
+                            {
+                                "name": "WEBSITE_RUN_FROM_PACKAGE",
+                                "value": "1"
+                            },
+                            {
+                                "name": "WEBSITE_ADD_SITENAME_BINDINGS_IN_APPHOST_CONFIG",
+                                "value": "1"
+                            },
+                            {
+                                "name": "WEBSITE_TIME_ZONE",
+                                "value": "GMT Standard Time"
+                            },
+                            {
+                                "name": "apiKeyMiddleware:apiKey",
+                                "value": "[concat('@Microsoft.KeyVault(VaultName=', parameters('KeyVaultName'),';SecretName=svcapiproviders)')]"
+                            },
+                            {
+                                "name": "AzureConfiguration:ConnectionString",
+                                "value": "[concat('@Microsoft.KeyVault(VaultName=', parameters('KeyVaultName'),';SecretName=AzureConfigurationConnectionString)')]"
+                            },
+                            {
+                                "name": "AzureStorageSettings:ConnectionString",
+                                "value": "[concat('@Microsoft.KeyVault(VaultName=', parameters('KeyVaultName'),';SecretName=AzureStorageSettings)')]"
+                            },
+                            {
+                                "name": "providersClient:ApiEndpoint",
+                                "value": "[concat('https://app-', parameters('environmentKey'),'-providers-',parameters('productVersion'), '.azurewebsites.net/api/')]"
+                            },
+                            {
+                                "name": "providersClient:ApiKey",
+                                "value": "[concat('@Microsoft.KeyVault(VaultName=', parameters('KeyVaultName'),';SecretName=svcapiproviders)')]"
+                            },
+                            {
+                                "name": "FDZSqlStorageSettings:ConnectionString",
+                                "value": "[concat('@Microsoft.KeyVault(VaultName=', parameters('KeyVaultName'),';SecretName=fdzSqlDataManagerConnection)')]"
+                            },
+                            {
+                                "name": "features:enablePlatformAuth",
+                                "value": "[if(parameters('enablePlatformAuthEditor'), 'True', 'False')]"
+                            },
+                            {
+                                "name": "AzureAd:Instance",
+                                "value": "[parameters('aadInstance')]"
+                            },
+                            {
+                                "name": "AzureAd:CallbackPath",
+                                "value": "/signin-oidc"
+                            },
+                            {
+                                "name": "AzureAd:Domain",
+                                "value": "[parameters('aadDomain')]"
+                            },
+                            {
+                                "name": "AzureAd:TenantId",
+                                "value": "[parameters('aadTenantId')]"
+                            },
+                            {
+                                "name": "AzureAd:ClientId",
+                                "value": "[parameters('aadClientId')]"
+                            },
+                            {
+                                "name": "FdzAdOptions:Groups",
+                                "value": "[parameters('adminGroupId')]"
+                            },
+                            {
+                                "name": "AzureAd:IsEnabled",
+                                "value": "[parameters('aadEnabled')]"
+                            },
+                            {
+                                "name": "RedisSettings:CacheConnection",
+                                "value": "[concat('@Microsoft.KeyVault(VaultName=', parameters('KeyVaultName'),';SecretName=RedisSettings)')]"
+
+                            }
+                        ]
+                    },
+                    "ipSecurityRestrictions": {
+                        "value": "[parameters('frontendIpSecurityRestrictions')]"
+                    }
+                }
+            }
+        },
+        {
+            "condition": "[parameters('intEditorAStoVNet')]",
+            "type": "Microsoft.Web/sites/networkConfig",
+            "name": "[concat(variables('editorAppName'), '/VirtualNetwork')]",
+            "apiVersion": "2018-02-01",
+            "location": "[resourceGroup().location]",
+            "properties": {
+                "subnetResourceid": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]",
+                "swiftSupported": true
+            },
+            "dependsOn": [
+                "editorAppService"
+            ]
+        },
+        {
+            "condition": "[parameters('intEditorAStoVNet')]",
+            "type": "Microsoft.Web/sites/slots/networkConfig",
+            "name": "[concat(variables('editorAppName'), '/staging/VirtualNetwork')]",
+            "apiVersion": "2018-02-01",
+            "location": "[resourceGroup().location]",
+            "properties": {
+                "subnetResourceid": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]",
+                "swiftSupported": true
+            },
+            "dependsOn": [
+                "editorAppService"
+            ]
+        },
+        {
+            "apiVersion": "2018-02-01",
+            "name": "[concat(variables('editorAppName'),'/Microsoft.AspNetCore.AzureAppServices.SiteExtension')]",
+            "type": "Microsoft.Web/sites/siteextensions",
+            "dependsOn": [
+                "editorAppService"
+            ],
+            "properties": {
+            }
+        },
+        {
+            "apiVersion": "2018-02-01",
+            "name": "[concat(variables('editorAppName'),'/staging/Microsoft.AspNetCore.AzureAppServices.SiteExtension')]",
+            "type": "Microsoft.Web/sites/slots/siteextensions",
+            "dependsOn": [
+                "editorAppService"
+            ],
+            "properties": {
+            }
+        },
+        {
+            "type": "Microsoft.Web/sites/config",
+            "apiVersion": "2020-12-01",
+            "name": "[concat(variables('editorAppName'), '/authsettingsV2')]",
+            "location": "[resourceGroup().location]",
+            "dependsOn": [
+                "editorAppService",
+                "[resourceId('Microsoft.Web/sites/siteextensions', variables('editorAppName'), 'Microsoft.AspNetCore.AzureAppServices.SiteExtension')]"
+            ],
+            "properties": {
+                "platform": {
+                    "enabled": true,
+                    "runtimeVersion": "~1"
+                },
+                "identityProviders": {
+                    "azureActiveDirectory": {
+                        "isAutoProvisioned": false,
+                        "registration": {
+                            "clientId": "[parameters('aadClientId')]",
+                            "clientSecret": "[parameters('aadClientSecret')]",
+                            "openIdIssuer": "[parameters('aadAuthIssuer')]"
+                        },
+                        "validation": {
+                            "allowedAudiences": null
+                        }
+                    }
+                },
+                "login": {
+                    "routes": {},
+                    "tokenStore": {
+                        "enabled": true,
+                        "tokenRefreshExtensionHours": 72
+                    },
+                    "preserveUrlFragmentsForLogins": false,
+                    "allowedExternalRedirectUrls": [],
+                    "cookieExpiration": {
+                        "convention": "FixedTime",
+                        "timeToExpiration": "08:00:00"
+                    },
+                    "nonce": {
+                        "validateNonce": true,
+                        "nonceExpirationInterval": "00:05:00"
+                    }
+                },
+                "globalValidation": {
+                    "redirectToProvider": "AzureActiveDirectory",
+                    "unauthenticatedClientAction": "RedirectToLoginPage"
+                },
+                "httpSettings": {
+                    "requireHttps": true,
+                    "routes": {
+                        "apiPrefix": "/.auth"
+                    },
+                    "forwardProxy": {
+                        "convention": "NoProxy"
+                    }
+                } 
+            }
+        },
+        {
+            "type": "Microsoft.Web/sites/slots/config",
+            "apiVersion": "2020-12-01",
+            "name": "[concat(variables('editorAppName'), '/staging/authsettingsV2')]",
+            "location": "[resourceGroup().location]",
+            "dependsOn": [
+                "editorAppService",
+                "[resourceId('Microsoft.Web/sites/slots/siteextensions', variables('editorAppName'), 'staging', 'Microsoft.AspNetCore.AzureAppServices.SiteExtension')]"
+            ],
+            "properties": {
+                "platform": {
+                    "enabled": true,
+                    "runtimeVersion": "~1"
+                },
+                "identityProviders": {
+                    "azureActiveDirectory": {
+                        "isAutoProvisioned": false,
+                        "registration": {
+                            "clientId": "[parameters('aadClientId')]",
+                            "clientSecret": "[parameters('aadClientSecret')]",
+                            "openIdIssuer": "[parameters('aadAuthIssuer')]"
+                        },
+                        "validation": {
+                            "allowedAudiences": null
+                        }
+                    }
+                },
+                "login": {
+                    "routes": {},
+                    "tokenStore": {
+                        "enabled": true,
+                        "tokenRefreshExtensionHours": 72
+                    },
+                    "preserveUrlFragmentsForLogins": false,
+                    "allowedExternalRedirectUrls": [],
+                    "cookieExpiration": {
+                        "convention": "FixedTime",
+                        "timeToExpiration": "08:00:00"
+                    },
+                    "nonce": {
+                        "validateNonce": true,
+                        "nonceExpirationInterval": "00:05:00"
+                    }
+                },
+                "globalValidation": {
+                    "redirectToProvider": "azureactivedirectory",
+                    "unauthenticatedClientAction": "RedirectToLoginPage"
+                },
+                "httpSettings": {
+                    "requireHttps": true,
+                    "routes": {
+                        "apiPrefix": "/.auth"
+                    },
+                    "forwardProxy": {
+                        "convention": "NoProxy"
+                    }
+                } 
+            }
+        },
+        {
+            "condition": "[parameters('sendWebLogsToStorage')]",
+            "apiVersion": "2017-05-10",
+            "name": "editorApiWebLogStorageContainer",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'storage-container.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "storageAccountName": {
+                        "value": "[parameters('sharedLogStorageName')]"
+                    },
+                    "containerName": {
+                        "value": "[variables('editorHttpLogContainerName')]"
+                    },
+                    "publicAccess": {
+                        "value": "None"
+                    }
+                }
+            }
+        },
+        {
+            "condition": "[parameters('sendWebLogsToStorage')]",
+            "apiVersion": "2017-05-10",
+            "name": "editorAppServiceLogging",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "editorApiWebLogStorageContainer",
+                "editorAppService"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'app-service-logging.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "appServiceResourceName": {
+                        "value": "[variables('editorAppName')]"
+                    },
+                    "appServiceLogRetentionDays": {
+                        "value": "[parameters('appServiceLogRetentionDays')]"
+                    },
+                    "weblogToBlob": {
+                        "value": "[parameters('sendWebLogsToStorage')]"
+                    },
+                    "sharedLogStorageAccount": {
+                        "value": "[parameters('sharedLogStorageName')]"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2017-05-10",
+            "name": "editorKvAccessPolicy",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "editorAppService"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'keyvault-accesspolicies.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "keyVaultName": {
+                        "value": "[parameters('keyVaultName')]"
+                    },
+                    "accessPolicies": {
+                        "value": [
+                            {
+                                "tenantId": "[subscription().tenantId]",
+                                "objectId": "[reference('editorAppService').outputs.managedServiceIdentityId.value]",
+                                "permissions": {
+                                    "secrets": [
+                                        "list",
+                                        "get"
+                                    ]
+                                }
+                            },
+                            {
+                                "tenantId": "[subscription().tenantId]",
+                                "objectId": "[reference('editorAppService').outputs.stagingManagedServiceIdentityId.value]",
+                                "permissions": {
+                                    "secrets": [
+                                        "list",
+                                        "get"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "[concat(variables('alertRules')[copyIndex()].ResourceName, '-', replace(variables('alertRules')[copyIndex()].MetricName, '/', '-'))]",
+            "dependsOn": [
+                "editorAppService"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'alert-rules.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "alertName": {
+                        "value": "[concat(variables('alertRules')[copyIndex()].ResourceName, '-metric-', replace(variables('alertRules')[copyIndex()].MetricName, '/', '-'))]"
+                    },
+                    "metricName": {
+                        "value": "[variables('alertRules')[copyIndex()].MetricName]"
+                    },
+                    "operator": {
+                        "value": "[variables('alertRules')[copyIndex()].Operator]"
+                    },
+                    "threshold": {
+                        "value": "[variables('alertRules')[copyIndex()].Threshold]"
+                    },
+                    "aggregation": {
+                        "value": "[variables('alertRules')[copyIndex()].Aggregation]"
+                    },
+                    "actionGroupName": {
+                        "value": "[variables('actionGroupName')]"
+                    },
+                    "windowSize": {
+                        "value": "[variables('alertRules')[copyIndex()].WindowSize]"
+                    },
+                    "resourceId": {
+                        "value": "[resourceId(variables('alertRules')[copyIndex()].ResourceType, variables('alertRules')[copyIndex()].ResourceName)]"
+                    }
+                }
+            },
+            "copy": {
+                "name": "AlertRulesCopy",
+                "count": "[length(variables('alertRules'))]"
+            }
+        }
+    ],
+    "outputs": {}
+}

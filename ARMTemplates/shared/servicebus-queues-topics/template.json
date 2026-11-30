@@ -1,0 +1,748 @@
+﻿{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "serviceBusNamespaceName": {
+            "type": "string",
+            "metadata": {
+                "description": "the name of the service bus to apply the queues, topic, and subscriptions on"
+            }
+        }
+    },
+    "variables": {
+        "fundingBuildingBlocksUrl": "https://raw.githubusercontent.com/DFE-Digital/funding-platform-building-blocks/main/templates/",
+        "serviceBusTopics": [
+            {
+                "topicName": "edit-specification",
+                "messageDefaultTTL": "P14D",
+                "topicMaxSizeMb": 1024
+            },
+            {
+                "topicName": "edit-calculation",
+                "messageDefaultTTL": "P14D",
+                "topicMaxSizeMb": 1024
+            },
+            {
+                "topicName": "job-notifications",
+                "messageDefaultTTL": "P14D",
+                "topicMaxSizeMb": 1024
+            },
+            {
+                "topicName": "data-definition-changes",
+                "messageDefaultTTL": "P14D",
+                "topicMaxSizeMb": 1024
+            },
+            {
+                "topicName": "provider-sourcedataset-cleanup",
+                "messageDefaultTTL": "P14D",
+                "topicMaxSizeMb": 1024
+            },
+            {
+                "topicName": "smoketest",
+                "messageDefaultTTL": "PT1H",
+                "topicMaxSizeMb": 1024
+            }
+        ],
+        "serviceBusSubscriptions": [
+            {
+                "topicName": "edit-specification",
+                "subscriptionName": "calculation-update",
+                "filter": ""
+            },
+            {
+                "topicName": "edit-specification",
+                "subscriptionName": "users-update",
+                "filter": ""
+            },
+            {
+                "topicName": "edit-calculation",
+                "subscriptionName": "calcs-calculation-update",
+                "filter": ""
+            },
+            {
+                "topicName": "job-notifications",
+                "subscriptionName": "on-job-completion",
+                "filter": ""
+            },
+            {
+                "topicName": "job-notifications",
+                "subscriptionName": "calculation-aggregations-job-completed",
+                "filter": ""
+            },
+            {
+                "topicName": "job-notifications",
+                "subscriptionName": "notifications-to-signalr",
+                "filter": ""
+            },
+            {
+                "topicName": "job-notifications",
+                "subscriptionName": "scale-up-cosmosdb-collection",
+                "filter": ""
+            },
+            {
+                "topicName": "data-definition-changes",
+                "subscriptionName": "data-definition-name-update",
+                "filter": ""
+            },
+            {
+                "topicName": "data-definition-changes",
+                "subscriptionName": "calculation-field-definition-properties-update",
+                "filter": ""
+            },
+            {
+                "topicName": "provider-sourcedataset-cleanup",
+                "subscriptionName": "calculation-specification-provider-results-cleanup",
+                "filter": ""
+            }
+        ],
+        "serviceBusQueues": [
+            {
+                "QueueName": "calc-events-instruct-generate-allocations",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "calc-events-generate-allocations-results",
+                "MessageLockDuration": "PT1M",
+                "MaxSizeInMegabytes": 2048,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 3,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "calculation-results-csv-generation",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 2048,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "spec-events-add-definition-relationship",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "dataset-events-datasets",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 2048,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "dataset-validate",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 2048,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "calc-events-create-draft",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 10,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "calc-events-add-relationship-to-buildproject",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 2048,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 10,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "apply-template-calculations",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 10,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "reindex-calculation-results-index",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-publishfunding",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-approvefunding",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-refreshfunding",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-reindex-published-providers",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-delete-published-providers",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "calculation-results-delete",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "calculations-delete",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "datasets-delete",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "jobs-delete",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "specifications-delete",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-generate-published-funding-csv",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-generate-published-provider-estate-csv",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "populate-scopedproviders",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-approve-all-provider-funding",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-approve-batch-provider-funding",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-publish-all-provider-funding",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-publish-batch-provider-funding",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-published-funding-undo",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-reindex-specification",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "merge-specification-information-for-provider-with-results",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "provider-snapshot-data-load",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "map-fdz-datasets",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publish-integrity-check",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "code-context-update",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },            
+            {
+                "QueueName": "search-index-writer",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },            
+            {
+                "QueueName": "calculations-approve-all",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },          
+            {
+                "QueueName": "publishing-run-sql-import",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },          
+            {
+                "QueueName": "publishing-batch-published-provider-validation",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },          
+            {
+                "QueueName": "detect-obsolete-funding-lines",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },          
+            {
+                "QueueName": "datasets-converter-dataset-merge",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "users-reindex-users",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "datasets-specification-converter-datasets-merge",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-datasets-data-copy",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "converter-wizard-activity-csv-generation",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "track-latest",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "referenced-specification-remap",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "process-dataset-obsolete-items",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "release-management-data-migration",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-release-providers-to-channels",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "populate-calculation-results-qa-database",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-run-released-sql-import",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-generate-published-provider-state-summary-csv",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "publishing-generate-channel-level-published-group-csv",
+                "MessageLockDuration": "PT30S",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 3,
+                "EnableDuplicateDetection": true,
+                "DuplicateDetectionTimeWindow": "PT30M"
+            },
+            {
+                "QueueName": "publishing-generate-channel-level-published-group-csv-poisoned",
+                "MessageLockDuration": "PT30S",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 3,
+                "EnableDuplicateDetection": true,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "reprofiling-on-demand",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "reprofiling-on-demand-poisoned",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": false,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": false,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "provider-grouping-data-backfilling",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": true,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            },
+            {
+                "QueueName": "provider-grouping-data-backfilling-poisoned",
+                "MessageLockDuration": "PT5M",
+                "MaxSizeInMegabytes": 1024,
+                "RequiresSession": true,
+                "MaxDeliveryCount": 5,
+                "EnableDuplicateDetection": true,
+                "DuplicateDetectionTimeWindow": "PT1H"
+            }
+        ]
+    },
+    "resources": [
+        {
+            "apiVersion": "2019-05-01",
+            "name": "[concat('queue', skip(variables('serviceBusQueues')[copyIndex()].QueueName, sub(length(variables('serviceBusQueues')[copyIndex()].QueueName), 58)))]",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus-queue.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "serviceBusNamespaceName": {
+                        "value": "[parameters('serviceBusNamespaceName')]"
+                    },
+                    "queueName": {
+                        "value": "[variables('serviceBusQueues')[copyIndex()].QueueName]"
+                    },
+                    "MessageLockDuration": {
+                        "value": "[variables('serviceBusQueues')[copyIndex()].MessageLockDuration]"
+                    },
+                    "MaxSizeInMegabytes": {
+                        "value": "[variables('serviceBusQueues')[copyIndex()].MaxSizeInMegabytes]"
+                    },
+                    "DefaultMessageTimeToLive": {
+                        "value": "P1D"
+                    },
+                    "EnableSessions": {
+                        "value": "[variables('serviceBusQueues')[copyIndex()].RequiresSession]"
+                    },
+                    "EnableDeadLettering": {
+                        "value": false
+                    },
+                    "EnablePartitioning": {
+                        "value": false
+                    },
+                    "MaxDeliveryCount": {
+                        "value": "[variables('serviceBusQueues')[copyIndex()].MaxDeliveryCount]"
+                    },
+                    "EnableDuplicateDetection": {
+                        "value": "[variables('serviceBusQueues')[copyIndex()].EnableDuplicateDetection]"
+                    },
+                    "DuplicateDetectionTimeWindow": {
+                        "value": "[variables('serviceBusQueues')[copyIndex()].DuplicateDetectionTimeWindow]"
+                    }
+                }
+            },
+            "copy": {
+                "name": "serviceBusQueueCopy",
+                "count": "[length(variables('serviceBusQueues'))]"
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "[concat('topic', skip(variables('serviceBusTopics')[copyIndex()].topicName, sub(length(variables('serviceBusTopics')[copyIndex()].topicName), 58)))]",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus-topic.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "serviceBusNamespaceName": {
+                        "value": "[parameters('serviceBusNamespaceName')]"
+                    },
+                    "serviceBusTopicName": {
+                        "value": "[variables('serviceBusTopics')[copyIndex()].topicName]"
+                    },
+                    "messageDefaultTTL": {
+                        "value": "[variables('serviceBusTopics')[copyIndex()].messageDefaultTTL]"
+                    },
+                    "topicMaxSizeMb": {
+                        "value": "[variables('serviceBusTopics')[copyIndex()].topicMaxSizeMb]"
+                    }
+                }
+            },
+            "copy": {
+                "name": "serviceBusTopicCount",
+                "count": "[length(variables('serviceBusTopics'))]"
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "[concat('subscription-', variables('serviceBusSubscriptions')[copyIndex()].topicName, copyIndex())]",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "serviceBusTopicCount"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus-topic-subscription.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "serviceBusNamespaceName": {
+                        "value": "[parameters('serviceBusNamespaceName')]"
+                    },
+                    "serviceBusTopicName": {
+                        "value": "[variables('serviceBusSubscriptions')[copyIndex()].topicName]"
+                    },
+                    "serviceBusTopicSubscriptionName": {
+                        "value": "[variables('serviceBusSubscriptions')[copyIndex()].subscriptionName]"
+                    },
+                    "subscriptionSqlFilter": {
+                        "value": "[coalesce(variables('serviceBusSubscriptions')[copyIndex()].filter, '')]"
+                    },
+                    "maxDeliveryCount": {
+                        "value": 10
+                    },
+                    "lockDuration": {
+                        "value": "PT5M"
+                    },
+                    "deadLetteringOnFilterEvaluationExceptions": {
+                        "value": true
+                    }
+                }
+            },
+            "copy": {
+                "name": "serviceBusSubscriptionCount",
+                "count": "[length(variables('serviceBusSubscriptions'))]"
+            }
+        }
+    ]
+}

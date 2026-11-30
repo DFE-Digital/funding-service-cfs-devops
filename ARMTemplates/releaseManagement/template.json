@@ -1,0 +1,202 @@
+﻿{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "type": "string"
+        },
+        "parentBusinessTag": {
+            "type": "string"
+        },
+        "portfolioTag": {
+            "type": "string"
+        },
+        "productTag": {
+            "type": "string"
+        },
+        "serviceLineTag": {
+            "type": "string"
+        },
+        "sqlServerName": {
+            "type": "string",
+            "metadata": {
+                "description": "The name of the shared sql server"
+            }
+        },
+        "logAnalyticsWorkspaceName": {
+            "type": "string",
+            "metadata": {
+                "description": "The name of the shared log analytics workspace"
+            }
+        },
+        "releaseManagementDatabaseSku": {
+            "type": "string",
+            "defaultValue": "S4",
+            "metadata": {
+                "description": "The tier for sql database provisioned for the release management database"
+            }
+        },
+        "releaseManagementDatabaseName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the release management database"
+            }
+        },
+        "releaseManagementDatabaseSizeInBytes": {
+            "type": "string",
+            "defaultValue": "21474836480",
+            "metadata": {
+                "description": "Default size of the release management database"
+            }
+        }
+    },
+    "variables": {
+        "fundingBuildingBlocksUrl": "https://raw.githubusercontent.com/DFE-Digital/funding-platform-building-blocks/main/templates/",
+        "actionGroupName": "cfs-alerting",
+        "sqlAlertRules": [
+            {
+                "MetricName": "xtp_storage_percent",
+                "Operator": "GreaterThan",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Sql/servers/databases",
+                "SqlServerName": "[parameters('sqlServerName')]",
+                "DatabaseName": "[parameters('releaseManagementDatabaseName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "workers_percent",
+                "Operator": "GreaterThan",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Sql/servers/databases",
+                "SqlServerName": "[parameters('sqlServerName')]",
+                "DatabaseName": "[parameters('releaseManagementDatabaseName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "storage_percent",
+                "Operator": "GreaterThan",
+                "Threshold": "75",
+                "Aggregation": "Maximum",
+                "ResourceType": "Microsoft.Sql/servers/databases",
+                "SqlServerName": "[parameters('sqlServerName')]",
+                "DatabaseName": "[parameters('releaseManagementDatabaseName')]",
+                "WindowSize": "PT5M"
+            }
+        ]
+    },
+    "resources": [
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "releaseManagementDatabase",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'sql-database.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "sqlServerName": {
+                        "value": "[parameters('sqlServerName')]"
+                    },
+                    "databaseName": {
+                        "value": "[parameters('releaseManagementDatabaseName')]"
+                    },
+                    "logAnalyticsResourceGroup": {
+                        "value": "[resourceGroup().name]"
+                    },
+                    "logAnalyticsWorkspaceName": {
+                        "value": "[parameters('logAnalyticsWorkspaceName')]"
+                    },
+                    "databaseSkuName": {
+                        "value": "[parameters('releaseManagementDatabaseSku')]"
+                    },
+                    "databaseTier": {
+                        "value": "Standard"
+                    },
+                    "databaseSizeBytes": {
+                        "value": "[parameters('releaseManagementDatabaseSizeInBytes')]"
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "[concat(variables('sqlAlertRules')[copyIndex()].SqlServerName, variables('sqlAlertRules')[copyIndex()].DatabaseName, '-', replace(variables('sqlAlertRules')[copyIndex()].MetricName, '/', '-'))]",
+            "dependsOn": [
+                "releaseManagementDatabase"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'alert-rules.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "alertName": {
+                        "value": "[concat(variables('sqlAlertRules')[copyIndex()].SqlServerName, '-', variables('sqlAlertRules')[copyIndex()].DatabaseName, '-', replace(variables('sqlAlertRules')[copyIndex()].MetricName, '/', '-'))]"
+                    },
+                    "metricName": {
+                        "value": "[variables('sqlAlertRules')[copyIndex()].MetricName]"
+                    },
+                    "operator": {
+                        "value": "[variables('sqlAlertRules')[copyIndex()].Operator]"
+                    },
+                    "threshold": {
+                        "value": "[variables('sqlAlertRules')[copyIndex()].Threshold]"
+                    },
+                    "aggregation": {
+                        "value": "[variables('sqlAlertRules')[copyIndex()].Aggregation]"
+                    },
+                    "actionGroupName": {
+                        "value": "[variables('actionGroupName')]"
+                    },
+                    "windowSize": {
+                        "value": "[variables('sqlAlertRules')[copyIndex()].WindowSize]"
+                    },
+                    "resourceId": {
+                        "value": "[resourceId(variables('sqlAlertRules')[copyIndex()].ResourceType, variables('sqlAlertRules')[copyIndex()].SqlServerName, variables('sqlAlertRules')[copyIndex()].DatabaseName)]"
+                    }
+                }
+            },
+            "copy": {
+                "name": "SqlAlertRulesCopy",
+                "count": "[length(variables('sqlAlertRules'))]"
+            }
+        }
+    ],
+    "outputs": {}
+}

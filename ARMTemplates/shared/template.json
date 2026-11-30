@@ -1,0 +1,2717 @@
+﻿{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "type": "string"
+        },
+        "parentBusinessTag": {
+            "type": "string"
+        },
+        "portfolioTag": {
+            "type": "string"
+        },
+        "productTag": {
+            "type": "string"
+        },
+        "serviceLineTag": {
+            "type": "string"
+        },
+        "applicationInsightsName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the application insights instance"
+            }
+        },
+        "cosmosAccountName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the comos database account"
+            }
+        },
+        "cosmosDiagsSettingName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the cosmos db diagnostic setting"
+            }
+        },
+        "cosmosDiagEventHubAuthRuleName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the auth rule to add to the event hub for cosmos db diagnostic setting"
+            }
+        },
+        "cosmosFirewallEnabled": {
+            "type": "bool",
+            "defaultValue": true,
+            "metadata": {
+                "description": "When true, enable the firewall, otherwise disable the firewall"
+            }
+        },
+        "cosmosIPRules": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+                "description": "A list of IPs to add as firewall rules on the cosmos db account"
+            }
+        },
+        "cosmosBackupIntervalInMinutes": {
+            "type": "int",
+            "defaultValue": 480
+        },
+        "cosmosBackupRetentionIntervalInHours": {
+            "type": "int",
+            "defaultValue": 168
+        },
+        "cacheName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the comos database account"
+            }
+        },
+        "cacheSKUName": {
+            "type": "string",
+            "allowedValues": [
+                "Basic",
+                "Standard",
+                "Premium"
+            ],
+            "defaultValue": "Basic",
+            "metadata": {
+                "description": "The pricing tier of the new Azure Redis Cache."
+            }
+        },
+        "cacheSKUFamily": {
+            "type": "string",
+            "allowedValues": [
+                "C",
+                "P"
+            ],
+            "defaultValue": "C",
+            "metadata": {
+                "description": "The family for the sku. Either C = Basic/Standard or P = Premium"
+            }
+        },
+        "cacheSKUCapacity": {
+            "type": "int",
+            "allowedValues": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+            ],
+            "defaultValue": 0,
+            "metadata": {
+                "description": "The size of the new Azure Redis Cache instance. 1-6 for Basic/Standard or 1-4 for Premium"
+            }
+        },
+        "searchName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the azure search instance"
+            }
+        },
+        "searchSkuName": {
+            "type": "string",
+            "allowedValues": [
+                "free",
+                "basic",
+                "standard"
+            ],
+            "defaultValue": "standard",
+            "metadata": {
+                "description": "The pricing tier of the Search Service"
+            }
+        },
+        "searchReplicas": {
+            "type": "int",
+            "defaultValue": 2,
+            "minValue": 1,
+            "maxValue": 12,
+            "metadata": {
+                "description": "Total number of replicas for search"
+            }
+        },
+        "searchPartitions": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "maxValue": 12,
+            "metadata": {
+                "description": "Total number of partitions for search"
+            }
+        },
+        "apiHostingPlanName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the hosting plan for the api applications"
+            }
+        },
+        "apiHostingPlanSku": {
+            "type": "string",
+            "defaultValue": "PremiumV2",
+            "metadata": {
+                "description": "The hosting plans pricing tier and instance size. Check details at https://azure.microsoft.com/en-us/pricing/details/app-service/"
+            }
+        },
+        "apiHostingPlanCapacity": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The number of instances of the hosting plans to run"
+            }
+        },
+        "apiHostingPlanSize": {
+            "type": "string",
+            "metadata": {
+                "description": "The size of the instances of the hosting plans to run"
+            }
+        },
+        "apiHostingPlanKind": {
+            "type": "string",
+            "defaultValue": "windows",
+            "allowedValues": [
+                "windows",
+                "linux"
+            ],
+            "metadata": {
+                "description": "the underlying OS used by the hosting plan"
+            }
+        },
+        "apiHostingPlanMinAutoscaleInstances": {
+            "type": "int",
+            "defaultValue": 2,
+            "metadata": {
+                "description": "The minimum allowed number of instances of the app service plan"
+            }
+        },
+        "apiHostingPlanMaxAutoscaleInstances": {
+            "type": "int",
+            "defaultValue": 10,
+            "metadata": {
+                "description": "The maximum allowed number of instances of the app service plan"
+            }
+        },
+        "apiHostingPlanScaleUpCpuThreshhold": {
+            "type": "string",
+            "defaultValue": "60",
+            "metadata": {
+                "description": "The threshhold (over the last 5 mins) to trigger the addition of an extra instance"
+            }
+        },
+        "apiHostingPlanScaleDownCpuThreshhold": {
+            "type": "string",
+            "defaultValue": "20",
+            "metadata": {
+                "description": "The threshhold (over the last 5 mins) to trigger the removal of an instance"
+            }
+        },
+        "functionHostingPlanName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the hosting plan for the functions"
+            }
+        },
+        "functionHostingPlanSize": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "maxValue": 3,
+            "metadata": {
+                "description": "The size of the premium function hosting plan"
+            }
+        },
+        "functionNumberofWorkers": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium function hosting plan"
+            }
+        },
+        "functionMaximumElasticWorkerCount": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium function hosting plan"
+            }
+        },
+        "calcEngineHostingPlanName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the hosting plan for calc engine"
+            }
+        },
+        "calcEngineHostingPlanSize": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "maxValue": 3,
+            "metadata": {
+                "description": "The size of the premium calcengine hosting plan"
+            }
+        },
+        "calcEngineNumberofWorkers": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium calc engine hosting plan"
+            }
+        },
+        "calcEngineMaximumElasticWorkerCount": {
+            "type": "int",
+            "defaultValue": 1,
+            "minValue": 1,
+            "metadata": {
+                "description": "The usual number of instances assigned to the premium calc engine hosting plan"
+            }
+        },
+        "sharedAppConfig": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name for the application configuration instance"
+            }
+        },
+        "sharedAppConfigSku": {
+            "type": "string",
+            "defaultValue": "Free"
+        },
+        "keyVaultName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name for the key vault"
+            }
+        },
+        "accessPolicies": {
+            "type": "object",
+            "defaultValue": {
+                "list": []
+            },
+            "metadata": {
+                "description": "An object containing a list of objects with the following schema: https://docs.microsoft.com/en-us/azure/templates/microsoft.keyvault/2018-02-14/vaults#AccessPolicyEntry"
+            }
+        },
+        "signalRName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name for the signalr service"
+            }
+        },
+        "eventHubNamespace": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the hosting plan for the event hub namespace"
+            }
+        },
+        "sharedStorageName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the shared storage account"
+            }
+        },
+        "sharedStorageAccountType": {
+            "type": "string",
+            "metadata": {
+                "description": "Type of Storage Account"
+            }
+        },
+        "sharedStorageKind": {
+            "type": "string",
+            "allowedValues": [
+                "Storage",
+                "StorageV2",
+                "BlobStorage"
+                ],
+            "metadata": {
+                "description": "Kind of Storage Account"
+            }
+        },
+        "sharedLogStorageName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the shared storage account for logging"
+            }
+        },
+        "sharedLogStorageKind": {
+            "type": "string",
+            "allowedValues": [
+                "Storage",
+                "StorageV2",
+                "BlobStorage"
+                ],
+            "metadata": {
+                "description": "Kind of Storage Account"
+            }
+        },
+        "sharedFuncStorageName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the shared storage account for functions"
+            }
+        },
+        "sharedServiceBusNamespaceName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name of the shared service bus namespace"
+            }
+        },
+        "sharedFuncStorageKind": {
+            "type": "string",
+            "allowedValues": [
+                "Storage",
+                "StorageV2",
+                "BlobStorage"
+                ],
+            "metadata": {
+                "description": "Kind of Storage Account"
+            }
+        },
+        "graphAccountName": {
+            "type": "string",
+            "defaultValue": "",
+            "metadata": {
+                "description": "Resource name of the cosmos account containing the graph instance"
+            }
+        },
+        "graphAccountDefaultConsistencyLevel": {
+            "type": "string",
+            "defaultValue": "",
+            "metadata": {
+                "description": "The default consistency level for the graph account"
+            }
+        },
+        "graphDatabaseName": {
+            "type": "string",
+            "defaultValue": "",
+            "metadata": {
+                "description": "Name of the database containing the graph instance"
+            }
+        },
+        "graphName": {
+            "type": "string",
+            "defaultValue": "",
+            "metadata": {
+                "description": "Name of the graph instance"
+            }
+        },
+        "graphPartitionKeyPaths": {
+            "type": "array",
+            "defaultValue": [],
+            "metadata": {
+                "description": "The partition key paths for the cosmos graph instance"
+            }
+        },
+        "graphautoscaleMaxThoughput": {
+            "type": "int",
+            "defaultValue": 4000,
+            "minValue": 4000,
+            "maxValue": 1000000,
+            "metadata": {
+                "description": "Maximum throughput for the container"
+            }
+        },
+        "cosmosGraphDiagsSettingName": {
+            "type": "string",
+            "metadata": {
+                "description": "Name of the cosmos db diagnostic setting"
+            }
+        },
+        "logAnalyticsWorkspaceName": {
+            "type": "string",
+            "metadata": {
+                "description": "Resource name for the shared log analytics workspace"
+            }
+        },
+        "developerServiceBusNamespaces": {
+            "type": "string",
+            "metadata": {
+                "description": "A comma-delimited list of developers to create extra service bus namespaces for (on top of the usual namespace)"
+            },
+            "defaultValue": ""
+        },
+        "sqlServerName": {
+            "type": "string",
+            "metadata": {
+                "description": "The name of the shared sql server"
+            }
+        },
+        "sqlServerAdminUserName": {
+            "type": "string",
+            "metadata": {
+                "description": "Admin username for sql server"
+            }
+        },
+        "sqlServerAdminPassword": {
+            "type": "securestring",
+            "metadata": {
+                "description": "Admin password for sql server"
+            }
+        },
+        "sqlServerAzureAdAdmin": {
+            "type": "string",
+            "metadata": {
+                "description": "Azure AD admin"
+            }
+        },
+        "sqlServerAzureAdObjectId": {
+            "type": "string",
+            "metadata": {
+                "description": "Azure AD admin"
+            }
+        },
+        "threatDetectionEmailAddress": {
+            "type": "string",
+            "metadata": {
+                "description": "Email address for threat detection alerts"
+            }
+        },
+        "enableSqlServerFirewall": {
+            "type": "bool",
+            "defaultValue": true,
+            "metadata": {
+                "description": "When true, adds default rules to azure sql firewall"
+            }
+        },
+        "DeadletteredMessagesTH": {
+            "type": "string",
+            "defaultValue": "1000",
+            "metadata": {
+                "description": "Service Bus Dead Lettered Messages threshold"
+            }
+        },
+        "exceptionsCountTH": {
+            "type": "string",
+            "defaultValue": "100",
+            "metadata": {
+                "description": "Number of AI exceptions"
+            }
+        },
+        "CosmosDB429CountTH": {
+            "type": "string",
+            "defaultValue": "1",
+            "metadata": {
+                "description": "Number of ComsosDb 429 errors"
+            }
+        },
+        "allowSQLAppSrvSubnet": {
+            "type": "bool",
+            "metadata": {
+                "description": "Allow App Service Subnet SQL Virtual Network Access"
+            }
+        },
+        "allowSQLFuncsSubnet": {
+            "type": "bool",
+            "metadata": {
+                "description": "Allow Funcs Subnet SQL Virtual Network Access"
+            }
+        },
+        "allowCosmosDBFuncsSubnet": {
+            "type": "bool",
+            "metadata": {
+                "description": "Allow Funcs Subnet Cosmos Virtual Network Access"
+            }
+        },
+        "dfeT1VNetResourceGroupName": {
+            "type": "string",
+            "metadata": {
+                "description": "DfE T1 VNet Resource Group"
+            }
+        },
+        "dfeT1VirtualNetworkName": {
+            "type": "string",
+            "metadata": {
+                "description": "DfE T1 Virtual Network"
+            }
+        },
+        "funcsSubnetName": {
+            "type": "string",
+            "metadata": {
+                "description": "Functions Subnet on DfE T1 VNet"
+            }
+        },
+        "appSrvSubnetName": {
+            "type": "string",
+            "metadata": {
+                "description": "CFS App Service Subnet on DfE T1 VNet"
+            }
+        },
+        "calcEngineFASubnetName": {
+            "type": "string",
+            "metadata": {
+                "description": "CalcEngine FA Subnet on DfE T1 VNet"
+            }
+        },
+        "sharedSubnetName": {
+            "type": "string",
+            "metadata": {
+                "description": "CFS Shared Subnet on DfE T1 VNet"
+            }
+        },
+        "AllowedIpAddressesList": {
+            "type": "array",
+            "defaultValue": [],
+            "metadata": {
+                "description": "Allowed range of IP adddresses to access Storage Account"
+            }
+        },
+        "TeamsAlertWebhookuri": { 
+            "type": "string",
+            "metadata": {
+                "description": "Teams Alert Email Address for CFS Azure Action groups"
+            }
+        }
+    },
+    "variables": {
+        "fundingBuildingBlocksUrl": "https://raw.githubusercontent.com/DFE-Digital/funding-platform-building-blocks/main/templates/",
+        "developerServiceBuses": "[split(parameters('developerServiceBusNamespaces'), ',')]",
+        "cosmossubnetResourceIdList": [
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetName'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetName'))]",
+            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('sharedSubnetName'))]"
+        ],
+        "actionGroupName": "cfs-alerting",
+        "alertRules": [
+            {
+                "MetricName": "CpuPercentage",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('apiHostingPlanName')]",
+                "WindowSize": "PT15M"
+            },
+            {
+                "MetricName": "MemoryPercentage",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('apiHostingPlanName')]",
+                "WindowSize": "PT15M"
+            },
+            {
+                "MetricName": "DiskQueueLength",
+                "Operator": "GreaterThan",
+                "Threshold": "8",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('apiHostingPlanName')]",
+                "WindowSize": "PT15M"
+            },
+            {
+                "MetricName": "TcpEstablished",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "1250",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('apiHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "CpuPercentage",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('functionHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "MemoryPercentage",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('functionHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "DiskQueueLength",
+                "Operator": "GreaterThan",
+                "Threshold": "8",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('functionHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "TcpEstablished",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "1500",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('functionHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "CpuPercentage",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('calcEngineHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "MemoryPercentage",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('calcEngineHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "DiskQueueLength",
+                "Operator": "GreaterThan",
+                "Threshold": "8",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('calcEngineHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "TcpEstablished",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "1250",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.Web/serverfarms",
+                "ResourceName": "[parameters('calcEngineHostingPlanName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "Errors",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "0",
+                "Aggregation": "Maximum",
+                "ResourceType": "Microsoft.Cache/Redis",
+                "ResourceName": "[parameters('cacheName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "ServerLoad",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Maximum",
+                "ResourceType": "Microsoft.Cache/Redis",
+                "ResourceName": "[parameters('cacheName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "UsedMemoryPercentage",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Maximum",
+                "ResourceType": "Microsoft.Cache/Redis",
+                "ResourceName": "[parameters('cacheName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "percentProcessorTime",
+                "Operator": "GreaterThanOrEqual",
+                "Threshold": "75",
+                "Aggregation": "Maximum",
+                "ResourceType": "Microsoft.Cache/Redis",
+                "ResourceName": "[parameters('cacheName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "ThrottledHttpRequestCount",
+                "Operator": "GreaterThan",
+                "Threshold": "0",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.AppConfiguration/configurationStores",
+                "ResourceName": "[parameters('sharedAppConfig')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "ActiveMessages",
+                "Operator": "GreaterThan",
+                "Threshold": "1000",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.ServiceBus/namespaces",
+                "ResourceName": "[parameters('sharedServiceBusNamespaceName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "ThrottledRequests",
+                "Operator": "GreaterThan",
+                "Threshold": "0",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.ServiceBus/namespaces",
+                "ResourceName": "[parameters('sharedServiceBusNamespaceName')]",
+                "WindowSize": "PT15M"
+            },
+            {
+                "MetricName": "DeadletteredMessages",
+                "Operator": "GreaterThan",
+                "Threshold": "[parameters('DeadletteredMessagesTH')]",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.ServiceBus/namespaces",
+                "ResourceName": "[parameters('sharedServiceBusNamespaceName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "exceptions/count",
+                "Operator": "GreaterThan",
+                "Threshold": "[parameters('exceptionsCountTH')]",
+                "Aggregation": "Count",
+                "ResourceType": "Microsoft.Insights/Components",
+                "ResourceName": "[parameters('applicationInsightsName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "ConnectionCount",
+                "Operator": "GreaterThan",
+                "Threshold": "950",
+                "Aggregation": "Average",
+                "ResourceType": "microsoft.signalrservice/signalr",
+                "ResourceName": "[parameters('signalRName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "SystemErrors",
+                "Operator": "GreaterThan",
+                "Threshold": "2",
+                "Aggregation": "Maximum",
+                "ResourceType": "microsoft.signalrservice/signalr",
+                "ResourceName": "[parameters('signalRName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "ServiceAvailability",
+                "Operator": "LessThan",
+                "Threshold": "100",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.DocumentDB/databaseAccounts",
+                "ResourceName": "[parameters('cosmosAccountName')]",
+                "WindowSize": "PT1H"
+            },
+            {
+                "MetricName": "ServiceAvailability",
+                "Operator": "LessThan",
+                "Threshold": "100",
+                "Aggregation": "Average",
+                "ResourceType": "Microsoft.DocumentDB/databaseAccounts",
+                "ResourceName": "[parameters('graphAccountName')]",
+                "WindowSize": "PT1H"
+            }
+        ],
+        "alertRulesWithDimensions": [
+            {
+                "MetricName": "TotalRequests",
+                "Dimensions": [
+                                {
+                                    "name": "StatusCode",
+                                    "operator": "Include",
+                                    "values": [
+                                        "429"
+                                    ]
+                                }
+                            ],
+                "Operator": "GreaterThan",
+                "Threshold": "[parameters('CosmosDB429CountTH')]",
+                "Aggregation": "Count",
+                "ResourceType": "Microsoft.DocumentDb/databaseAccounts",
+                "ResourceName": "[parameters('cosmosAccountName')]",
+                "WindowSize": "PT5M"
+            },
+            {
+                "MetricName": "TotalRequests",
+                "Dimensions": [
+                                {
+                                    "name": "StatusCode",
+                                    "operator": "Include",
+                                    "values": [
+                                        "429"
+                                    ]
+                                }
+                            ],
+                "Operator": "GreaterThan",
+                "Threshold": "[parameters('CosmosDB429CountTH')]",
+                "Aggregation": "Count",
+                "ResourceType": "Microsoft.DocumentDb/databaseAccounts",
+                "ResourceName": "[parameters('graphAccountName')]",
+                "WindowSize": "PT5M"
+            }
+        ]
+    },
+    "resources": [
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedAppConfiguration",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'application-configuration.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "appConfigName": {
+                        "value": "[parameters('sharedAppConfig')]"
+                    },
+                    "appConfigSku": {
+                        "value": "[parameters('sharedAppConfigSku')]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('sharedAppConfig'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    },
+                    "HttpRequestSetting": {
+                        "value": true
+                    },
+                    "auditSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedAppInsights",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'application-insights-workspace-based.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "appInsightsName": {
+                        "value": "[parameters('applicationInsightsName')]"
+                    },
+                    "workspaceId": {
+                        "value": "[resourceId('microsoft.operationalinsights/workspaces', parameters('logAnalyticsWorkspaceName'))]"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedEventHubNamespace",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'event-hub-namespace.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "eventHubNamespaceName": {
+                        "value": "[parameters('eventHubNamespace')]"
+                    },
+                    "eventHubTier": {
+                        "value": "Standard"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('eventHubNamespace'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "ArchiveLogsSetting": {
+                        "value": true
+                    },
+                    "OperationalLogsSetting": {
+                        "value": true
+                    },
+                    "AutoScaleLogsSetting": {
+                        "value": true
+                    },
+                    "KafkaCoordinatorLogsSetting": {
+                        "value": true
+                    },
+                    "KafkaUserErrorLogsSetting": {
+                        "value": true
+                    },
+                    "EventHubVNetConnectionEventSetting": {
+                        "value": true
+                    },
+                    "CustomerManagedKeyUserLogsSetting": {
+                        "value": true
+                    },
+                    "RuntimeAuditLogsSetting": {
+                        "value": true
+                    },
+                    "ApplicationMetricsLogsSetting": {
+                        "value": true
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    },
+                    "minimumTlsVersion": {
+                        "value": "1.2"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedEventHubNamespaceAuthRule",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "sharedEventHubNamespace"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'event-hub-namespace-authrule.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "eventHubNamespaceName": {
+                        "value": "[parameters('eventHubNamespace')]"
+                    },
+                    "authorisationRuleName": {
+                        "value": "[parameters('cosmosDiagEventHubAuthRuleName')]"
+                    },
+                    "authorisationRulePerms": {
+                        "value": [
+                            "Manage",
+                            "Send",
+                            "Listen"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "sharedLogAnalyticsWorkspace",
+            "dependsOn": [
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'log-analytics.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "logAnalyticsName": {
+                        "value": "[parameters('logAnalyticsWorkspaceName')]"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosAccount",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-backup.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "cosmosDbName": {
+                        "value": "[parameters('cosmosAccountName')]"
+                    },
+                    "cosmosDbType": {
+                        "value": "GlobalDocumentDB"
+                    },
+                    "defaultConsistencyLevel": {
+                        "value": "Session"
+                    },
+                    "enableVirtualNetworkFilter": {
+                        "value": false
+                    },
+                    "ipRules": {
+                        "value": "[if(parameters('cosmosFirewallEnabled'), parameters('cosmosIPRules'), json('[]'))]"
+                    },
+                    "subnetResourceIdList": {
+                        "value": "[if(parameters('allowCosmosDBFuncsSubnet'), variables('cosmossubnetResourceIdList'), json('[]'))]"
+                    },
+                    "backupIntervalInMinutes": {
+                        "value": "[parameters('cosmosBackupIntervalInMinutes')]"
+                    },
+                    "backupRetentionIntervalInHours": {
+                        "value": "[parameters('cosmosBackupRetentionIntervalInHours')]"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosAccountDiags",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "sharedCosmosAccount",
+                "sharedEventHubNamespaceAuthRule",
+                "sharedLogAnalyticsWorkspace"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-diagnostics.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "cosmosDbName": {
+                        "value": "[parameters('cosmosAccountName')]"
+                    },
+                    "cosmosDbDiagSettingName": {
+                        "value": "[parameters('cosmosDiagsSettingName')]"
+
+                    },
+                    "eventHubName": {
+                        "value": "[parameters('eventHubNamespace')]"
+                    },
+                    "eventHubAuthRuleId": {
+                        "value": "[resourceId('Microsoft.EventHub/namespaces/authorizationRules',  parameters('eventHubNamespace'), parameters('cosmosDiagEventHubAuthRuleName'))]"
+                    },
+                    "logAnalyticsWorkspaceId": {
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "PartitionKeyStatisticsEnabled": {
+                        "value": true
+                    },
+                    "PartitionKeyRUConsumptionEnabled": {
+                        "value": true
+                    },
+                    "ControlPlaneRequestsEnabled": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedRedisCache",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'redis.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "redisCacheName": {
+                        "value": "[parameters('cacheName')]"
+                    },
+                    "redisCacheSKU": {
+                        "value": "[parameters('cacheSKUName')]"
+                    },
+                    "redisCacheFamily": {
+                        "value": "[parameters('cacheSKUFamily')]"
+                    },
+                    "redisCacheCapacity": {
+                        "value": "[parameters('cacheSKUCapacity')]"
+                    },
+                    "redisConfiguration": {
+                        "value": {
+                            "maxmemory-policy": "allkeys-lru"
+                        }
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('cacheName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    },
+                    "ConnectedClientListSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedAzureSearch",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'azure-search.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "azureSearchName": {
+                        "value": "[parameters('searchName')]"
+                    },
+                    "azureSearchSku": {
+                        "value": "[parameters('searchSkuName')]"
+                    },
+                    "azureSearchReplicaCount": {
+                        "value": "[parameters('searchReplicas')]"
+                    },
+                    "azureSearchPartitionCount": {
+                        "value": "[parameters('searchPartitions')]"
+                    },
+                    "resourceIdentity": {
+                        "value": "SystemAssigned"
+                    }
+                }
+            }
+        },
+        {
+          "apiVersion": "2022-09-01",
+          "name": "sharedAzureSearchDiagnostics",
+          "type": "Microsoft.Resources/deployments",
+          "dependsOn": [
+            "sharedAzureSearch",
+            "sharedLogAnalyticsWorkspace"
+          ],
+          "properties": {
+              "mode": "Incremental",
+              "templateLink": {
+                  "uri": "[concat(variables('fundingBuildingBlocksUrl'),'azure-search-diagnostics.json')]",
+                  "contentVersion": "1.0.0.0"
+              },
+              "parameters": {
+                  "searchService": {
+                      "value": "[parameters('searchName')]"
+                  },
+                  "sharedWorkspaceID": {
+                    "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                  }
+              }
+          }
+        },
+        {
+            "apiVersion": "2017-05-10",
+            "name": "sharedLogsStorageAccount",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'storage-account-arm.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "storageAccountName": {
+                        "value": "[parameters('sharedLogStorageName')]"
+                    },
+                    "minimumTlsVersion": {
+                        "value": "TLS1_2"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('sharedLogStorageName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "storageKind": {
+                        "value": "[parameters('sharedLogStorageKind')]"
+                    },
+                    "TransactionSetting": {
+                        "value": true
+                    },
+                    "BlobTransactionSetting": {
+                        "value": true
+                    },
+                    "BlobStorageReadSetting": {
+                        "value": true
+                    },
+                    "BlobStorageWriteSetting": {
+                        "value": true
+                    },
+                    "BlobStorageDeleteSetting": {
+                        "value": true
+                    },
+                    "allowBlobPublicAccess": {
+                        "value": false
+                    },
+                    "subnetResourceIdList": {
+                        "value": [
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('sharedSubnetName'))]"
+                        ]
+                    },
+                    "allowedIpAddressesList": {
+                        "value": "[parameters('AllowedIpAddressesList')]"
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "sharedStorageAccount",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'storage-account-arm.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "storageAccountName": {
+                        "value": "[parameters('sharedStorageName')]"
+                    },
+                    "accountType": {
+                        "value": "[parameters('sharedStorageAccountType')]"
+                    },
+                    "storageKind": {
+                        "value": "[parameters('sharedStorageKind')]"
+                    },
+                    "enableCors": {
+                        "value": "True"
+                    },
+                    "allowedMethods": {
+                        "value": [ "GET", "POST", "PUT" ]
+                    },
+                    "minimumTlsVersion": {
+                    "value": "TLS1_2"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('sharedStorageName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "TransactionSetting": {
+                        "value": true
+                    },
+                    "BlobTransactionSetting": {
+                        "value": true
+                    },
+                    "BlobStorageReadSetting": {
+                        "value": true
+                    },
+                    "BlobStorageWriteSetting": {
+                        "value": true
+                    },
+                    "BlobStorageDeleteSetting": {
+                        "value": true
+                    },
+                    "allowBlobPublicAccess": {
+                        "value": false
+                    },
+                    "subnetResourceIdList": {
+                        "value": [
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('sharedSubnetName'))]"
+                        ]
+                    },
+                    "allowedIpAddressesList": {
+                        "value": "[parameters('AllowedIpAddressesList')]"
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "sharedFunctionsStorageAccount",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'storage-account-arm.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "storageAccountName": {
+                        "value": "[parameters('sharedFuncStorageName')]"
+                    },
+                    "minimumTlsVersion": {
+                        "value": "TLS1_2"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('sharedFuncStorageName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "storageKind": {
+                        "value": "[parameters('sharedFuncStorageKind')]"
+                    },
+                    "TransactionSetting": {
+                        "value": true
+                    },
+                    "BlobTransactionSetting": {
+                        "value": true
+                    },
+                    "BlobStorageReadSetting": {
+                        "value": true
+                    },
+                    "BlobStorageWriteSetting": {
+                        "value": true
+                    },
+                    "BlobStorageDeleteSetting": {
+                        "value": true
+                    },
+                    "allowBlobPublicAccess": {
+                        "value": false
+                    },
+                    "subnetResourceIdList": {
+                        "value": [
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]",
+                            "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('sharedSubnetName'))]"
+                        ]
+                    },
+                    "allowedIpAddressesList": {
+                        "value": "[parameters('AllowedIpAddressesList')]"
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "apiHostingPlan",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'app-service-plan.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "appServicePlanName": {
+                        "value": "[parameters('apiHostingPlanName')]"
+                    },
+                    "aspSize": {
+                        "value": "[parameters('apiHostingPlanSize')]"
+                    },
+                    "aspInstances": {
+                        "value": "[parameters('apiHostingPlanCapacity')]"
+                    },
+                    "appServicePlanKind": {
+                        "value": "[parameters('apiHostingPlanKind')]"
+                    },
+                    "nonASETier": {
+                        "value": "[parameters('apiHostingPlanSku')]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('apiHostingPlanName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "functionHostingPlan",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'azure-functions-premium-plan.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "hostingPlanName": {
+                        "value": "[parameters('functionHostingPlanName')]"
+                    },
+                    "hostingPlanSize": {
+                        "value": "[parameters('functionHostingPlanSize')]"
+                    },
+                    "hostingPlanWorkerCount": {
+                        "value": "[parameters('functionNumberofWorkers')]"
+                    },
+                    "hostingPlanMaxWorkerCount": {
+                        "value": "[parameters('functionMaximumElasticWorkerCount')]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('functionHostingPlanName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2018-05-01",
+            "name": "calcEngineHostingPlan",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'azure-functions-premium-plan.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "hostingPlanName": {
+                        "value": "[parameters('calcEngineHostingPlanName')]"
+                    },
+                    "hostingPlanSize": {
+                        "value": "[parameters('calcEngineHostingPlanSize')]"
+                    },
+                    "hostingPlanWorkerCount": {
+                        "value": "[parameters('calcEngineNumberofWorkers')]"
+                    },
+                    "hostingPlanMaxWorkerCount": {
+                        "value": "[parameters('calcEngineMaximumElasticWorkerCount')]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('calcEngineHostingPlanName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedKeyVault",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'keyvault.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "keyVaultName": {
+                        "value": "[parameters('keyVaultName')]"
+                    },
+                    "keyVaultAccessPolicies": {
+                        "value": "[parameters('accessPolicies').list]"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('keyVaultName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "auditEventSetting": {
+                        "value": true
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    },
+                    "enabledForTemplateDeployment": {
+                        "value": true
+                    },
+                    "enableSoftDelete": {
+                        "value": true
+                    },
+                    "enablePurgeProtection": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedSignalRService",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'signalr-service.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "serviceName": {
+                        "value": "[parameters('signalrName')]"
+                    },
+                    "serviceTier": {
+                        "value": "Standard"
+                    },
+                    "settingName": {
+                        "value": "[concat(parameters('signalrName'),'-DiagSettings')]"
+                    },
+                    "workspaceId":{
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "allMetricsSetting": {
+                        "value": true
+                    },
+                    "AllLogsSetting": {
+                        "value": true
+                    },
+                    "EnableConnectivityLogs": {
+                        "value": "True"
+                    },
+                    "EnableMessagingLogs": {
+                        "value": "False"
+                    },
+                    "EnableLiveTrace": {
+                        "value": "False"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosGraphAccount",
+            "condition": "[greater(length(parameters('graphAccountName')), 0)]",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-gremlin-API-backup.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "cosmosDbName": {
+                        "value": "[parameters('graphAccountName')]"
+                    },
+                    "defaultConsistencyLevel": {
+                        "value": "[parameters('graphAccountDefaultConsistencyLevel')]"
+                    },
+                    "ipRules": {
+                        "value": "[if(parameters('cosmosFirewallEnabled'), parameters('cosmosIPRules'), json('[]'))]"
+                    },
+                    "subnetResourceIdList": {
+                        "value": "[if(parameters('allowCosmosDBFuncsSubnet'), variables('cosmossubnetResourceIdList'), json('[]'))]"
+                    },
+                    "backupIntervalInMinutes": {
+                        "value": "[parameters('cosmosBackupIntervalInMinutes')]"
+                    },
+                    "backupRetentionIntervalInHours": {
+                        "value": "[parameters('cosmosBackupRetentionIntervalInHours')]"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosGraphDatabase",
+            "condition": "[greater(length(parameters('graphAccountName')), 0)]",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "sharedCosmosGraphAccount"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-database.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "cosmosDbAccountName": {
+                        "value": "[parameters('graphAccountName')]"
+                    },
+                    "cosmosDatabase": {
+                        "value": "[parameters('graphDatabaseName')]"
+                    },
+                    "cosmosDBType": {
+                        "value": "Gremlin"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosGraphContainer",
+            "condition": "[greater(length(parameters('graphAccountName')), 0)]",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "sharedCosmosGraphDatabase"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-gremlin-graph.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "accountName": {
+                        "value": "[parameters('graphAccountName')]"
+                    },
+                    "databaseName": {
+                        "value": "[parameters('graphDatabaseName')]"
+                    },
+                    "graphName": {
+                        "value": "[parameters('graphName')]"
+                    },
+                    "partitionKeyPaths": {
+                        "value": "[parameters('graphPartitionKeyPaths')]"
+                    },
+                    "version": {
+                        "value": 1
+                    },
+                    "autoscaleMaxThoughput": {
+                        "value": "[parameters('graphautoscaleMaxThoughput')]"
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedCosmosGraphAccountDiags",
+            "type": "Microsoft.Resources/deployments",
+            "dependsOn": [
+                "sharedCosmosGraphAccount",
+                "sharedEventHubNamespaceAuthRule",
+                "sharedLogAnalyticsWorkspace"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'cosmos-db-diagnostics.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "cosmosDbName": {
+                        "value": "[parameters('graphAccountName')]"
+                    },
+                    "cosmosDbDiagSettingName": {
+                        "value": "[parameters('cosmosGraphDiagsSettingName')]"
+
+                    },
+                    "eventHubName": {
+                        "value": "[parameters('eventHubNamespace')]"
+                    },
+                    "eventHubAuthRuleId": {
+                        "value": "[resourceId('Microsoft.EventHub/namespaces/authorizationRules',  parameters('eventHubNamespace'), parameters('cosmosDiagEventHubAuthRuleName'))]"
+                    },
+                    "logAnalyticsWorkspaceId": {
+                        "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                    },
+                    "QueryRuntimeStatisticsEnabled": {
+                        "value": false
+                    },
+                    "PartitionKeyStatisticsEnabled": {
+                        "value": true
+                    },
+                    "PartitionKeyRUConsumptionEnabled": {
+                        "value": true
+                    },
+                    "ControlPlaneRequestsEnabled": {
+                        "value": true
+                    },
+                    "GremlinRequestsEnabled": {
+                        "value": true
+                    }
+                }
+            }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "name": "sharedServiceBusNamespace",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "serviceBusNamespaceName": {
+                        "value": "[parameters('sharedServiceBusNamespaceName')]"
+                    },
+                    "serviceBusSku": {
+                        "value": "Standard"
+                    },
+                    "minimumTlsVersion": {
+                        "value": "1.2"
+                    }
+                }
+            }
+        },
+        {
+              "apiVersion": "2019-05-01",
+          "name": "sharedServiceBusNamespaceDiagnostics",
+          "type": "Microsoft.Resources/deployments",
+          "dependsOn": [
+            "sharedServiceBusNamespace",
+            "sharedLogAnalyticsWorkspace"
+          ],
+          "properties": {
+              "mode": "Incremental",
+              "templateLink": {
+                  "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus-diagnostics.json')]",
+                  "contentVersion": "1.0.0.0"
+              },
+            "parameters": {
+                "ServiceBusName": {
+                    "value": "[parameters('sharedServiceBusNamespaceName')]"
+                },
+                "sharedWorkspaceID": {
+                    "value": "[reference('sharedLogAnalyticsWorkspace').outputs.workspaceId.value]"
+                },
+                "settingName": {
+                    "value": "[concat(parameters('sharedServiceBusNamespaceName'),'-DiagSettings')]"
+                },
+                "enableRetentionPolicy": {
+                    "value": true
+                },
+                "enableAllMetrics": {
+                    "value": true
+                },
+                "enableOperationalLogs": {
+                    "value": true
+                },
+                "enableVNetAndIPFilteringLogs": {
+                    "value": true
+                }
+            }
+          }
+        },
+        {
+            "apiVersion": "2019-05-01",
+            "condition": "[greater(length(parameters('developerServiceBusNamespaces')), 0)]",
+            "name": "[concat('servicebus-', variables('developerServiceBuses')[copyIndex()])]",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'service-bus.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "serviceBusNamespaceName": {
+                        "value": "[variables('developerServiceBuses')[copyIndex()]]"
+                    },
+                    "serviceBusSku": {
+                        "value": "Standard"
+                    }
+                }
+            },
+            "copy": {
+                "count": "[length(variables('developerServiceBuses'))]",
+                "name": "ServiceBusCopy"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "sharedSqlServer",
+            "dependsOn": [
+                "sharedLogAnalyticsWorkspace"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'sql-server-la-audit.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "sqlServerName": {
+                        "value": "[parameters('sqlServerName')]"
+                    },
+                    "sqlServerLocation": {
+                        "value": "[resourceGroup().location]"
+                    },
+                    "sqlServerAdminUserName": {
+                        "value": "[parameters('sqlServerAdminUserName')]"
+                    },
+                    "sqlServerAdminPassword": {
+                        "value": "[parameters('sqlServerAdminPassword')]"
+                    },
+                    "sqlServerminimalTlsVersion": {
+                        "value": "1.2"
+                    },
+                    "threatDetectionEmailAddress": {
+                        "value": "[parameters('threatDetectionEmailAddress')]"
+                    },
+                    "logAnalyticsWorkspaceName": {
+                        "value": "[parameters('logAnalyticsWorkspaceName')]"
+                    },
+                    "logAnalyticsWorkspaceResourceGroupName": {
+                        "value": "[resourceGroup().name]"
+                    },
+                    "logAnalyticsWorkspaceSubscriptionId": {
+                        "value": "[subscription().subscriptionId]"
+                    },
+                    "sqlServerActiveDirectoryAdminLogin": {
+                        "value": "[parameters('sqlServerAzureAdAdmin')]"
+                    },
+                    "sqlServerActiveDirectoryAdminObjectId": {
+                        "value": "[parameters('sqlServerAzureAdObjectId')]"
+                    }
+                }
+            }
+        },
+        {
+          "type": "Microsoft.Resources/deployments",
+          "apiVersion": "2017-05-10",
+          "name": "sharedSqlConnPolicy",
+          "dependsOn": [
+            "sharedSqlServer"
+          ],
+          "properties": {
+            "mode": "Incremental",
+            "templateLink": {
+              "uri": "[concat(variables('fundingBuildingBlocksUrl'),'sql-server-conn-policy.json')]",
+              "contentVersion": "1.0.0.0"
+            },
+            "parameters": {
+              "sqlServerName": {
+                "value": "[parameters('sqlServerName')]"
+              },
+              "sqlServerLocation": {
+                "value": "[resourceGroup().location]"
+              },
+              "connectionType": {
+                "value": "Proxy"
+              }
+            }
+          }
+        },
+        {
+            "condition": "[parameters('allowSQLFuncsSubnet')]",
+            "type": "Microsoft.Sql/servers/virtualNetworkRules",
+            "apiVersion": "2021-11-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/CFSFuncsSubnet')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "virtualNetworkSubnetId": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('funcsSubnetName'))]"
+                }
+        },        
+        {
+            "type": "Microsoft.Sql/servers/virtualNetworkRules",
+            "apiVersion": "2021-11-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/CFSCalcEngFASubnet')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "virtualNetworkSubnetId": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('calcEngineFASubnetName'))]"
+                }
+        },
+        {
+            "condition": "[parameters('allowSQLAppSrvSubnet')]",
+            "type": "Microsoft.Sql/servers/virtualNetworkRules",
+            "apiVersion": "2021-11-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/CFSAppSrvSubnet')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "virtualNetworkSubnetId": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('appSrvSubnetName'))]"
+                }
+        },
+        {
+            "condition": "[parameters('allowSQLAppSrvSubnet')]",
+            "type": "Microsoft.Sql/servers/virtualNetworkRules",
+            "apiVersion": "2021-11-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/CFSSharedSubnet')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "virtualNetworkSubnetId": "[resourceId(parameters('dfeT1VNetResourceGroupName') , 'Microsoft.Network/virtualNetworks/subnets', parameters('dfeT1VirtualNetworkName'), parameters('sharedSubnetName'))]"
+                }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE London')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "217.38.175.0",
+                "endIpAddress": "217.38.175.255"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Sheffield')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "217.38.165.0",
+                "endIpAddress": "217.38.165.255"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE London Proxy')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "213.123.63.150",
+                "endIpAddress": "213.123.63.150"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Sheffield Proxy Old')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "86.188.174.157",
+                "endIpAddress": "86.188.174.157"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Sheffield Proxy New')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "194.72.231.130",
+                "endIpAddress": "194.72.231.133"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Coventry NAT')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "81.134.140.24",
+                "endIpAddress": "81.134.140.28"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Darlington Local')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "81.128.242.152",
+                "endIpAddress": "81.128.242.159"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Manchester Local')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "81.128.242.123",
+                "endIpAddress": "81.128.242.127"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Newcastle Local')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "31.121.65.90",
+                "endIpAddress": "31.121.65.90"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Coventry Local')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "81.134.140.20",
+                "endIpAddress": "81.134.140.20"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/DfE Cloud Connect Public')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "109.159.240.25",
+                "endIpAddress": "109.159.240.25"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/VPN Range 1')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "208.127.46.232",
+                "endIpAddress": "208.127.46.239"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/VPN Range 2')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "208.127.46.240",
+                "endIpAddress": "208.127.46.255"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/Prisma Access 1')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "208.127.45.248",
+                "endIpAddress": "208.127.45.248"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/Prisma Access 2')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "208.127.50.230",
+                "endIpAddress": "208.127.50.230"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/Prisma Access 3')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "208.127.52.236",
+                "endIpAddress": "208.127.52.236"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/Prisma Access 4')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "208.127.53.148",
+                "endIpAddress": "208.127.53.148"
+            }
+        },
+        {
+            "condition": "[parameters('enableSqlServerFirewall')]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/Funding Data Service VNet')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "192.168.0.1",
+                "endIpAddress": "192.168.0.254"
+            }
+        },
+        {
+            "condition": "[not(parameters('enableSqlServerFirewall'))]",
+            "type": "Microsoft.Sql/servers/firewallRules",
+            "apiVersion": "2015-05-01-preview",
+            "name": "[concat(parameters('sqlServerName'), '/AllowAll')]",
+            "dependsOn": [
+                "sharedSqlServer"
+            ],
+            "properties": {
+                "startIpAddress": "0.0.0.0",
+                "endIpAddress": "255.255.255.255"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "sharedActionGroup",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'action-group.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "actionGroupName": {
+                        "value": "[variables('actionGroupName')]"
+                    },
+                    "actionGroupShortName": {
+                        "value": "cfsalerts"
+                    },
+                    "webhookReceiverName": {
+                        "value": "TeamsAlertWebhook"
+                    },
+                    "webhookServiceUri": {
+                        "value": "[parameters('TeamsAlertWebhookuri')]"
+                    }
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "[concat(variables('alertRules')[copyIndex()].ResourceName, '-', replace(variables('alertRules')[copyIndex()].MetricName, '/', '-'))]",
+            "dependsOn": [
+                "sharedActionGroup",
+                "apiHostingPlan",
+                "functionHostingPlan",
+                "calcEngineHostingPlan",
+                "sharedRedisCache",
+                "sharedAzureSearch",
+                "sharedAppConfiguration",
+                "sharedServiceBusNamespace",
+                "sharedStorageAccount",
+                "sharedFunctionsStorageAccount",
+                "sharedLogsStorageAccount",
+                "sharedAppInsights",
+                "sharedCosmosAccount",
+                "sharedCosmosGraphAccount"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'alert-rules.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "alertName": { 
+                        "value": "[concat(variables('alertRules')[copyIndex()].ResourceName, '-metric-', replace(variables('alertRules')[copyIndex()].MetricName, '/', '-'))]"
+                    },
+                    "metricName": {
+                        "value": "[variables('alertRules')[copyIndex()].MetricName]"
+                    },
+                    "operator": {
+                        "value": "[variables('alertRules')[copyIndex()].Operator]"
+                    },
+                    "threshold": {
+                        "value": "[variables('alertRules')[copyIndex()].Threshold]"
+                    },
+                    "aggregation": {
+                        "value": "[variables('alertRules')[copyIndex()].Aggregation]"
+                    },
+                    "actionGroupName": {
+                        "value": "[variables('actionGroupName')]"
+                    },
+                    "windowSize": {
+                        "value": "[variables('alertRules')[copyIndex()].WindowSize]"
+                    },
+                    "resourceId": {
+                        "value": "[resourceId(variables('alertRules')[copyIndex()].ResourceType, variables('alertRules')[copyIndex()].ResourceName)]"
+                    }
+                }
+            },
+            "copy": {
+                "name": "AlertRulesCopy",
+                "count": "[length(variables('alertRules'))]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "[concat(variables('alertRulesWithDimensions')[copyIndex()].ResourceName, '-', replace(variables('alertRulesWithDimensions')[copyIndex()].MetricName, '/', '-'))]",
+            "dependsOn": [
+                "sharedCosmosAccount",
+                "sharedCosmosGraphAccount"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'alert-rules.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "alertName": { 
+                        "value": "[concat(variables('alertRulesWithDimensions')[copyIndex()].ResourceName, '-metric-', replace(variables('alertRulesWithDimensions')[copyIndex()].MetricName, '/', '-'))]"
+                    },
+                    "metricName": {
+                        "value": "[variables('alertRulesWithDimensions')[copyIndex()].MetricName]"
+                    },
+                    "operator": {
+                        "value": "[variables('alertRulesWithDimensions')[copyIndex()].Operator]"
+                    },
+                    "dimensions": {
+                        "value": "[variables('alertRulesWithDimensions')[copyIndex()].Dimensions]"
+                    },
+                    "threshold": {
+                        "value": "[variables('alertRulesWithDimensions')[copyIndex()].Threshold]"
+                    },
+                    "aggregation": {
+                        "value": "[variables('alertRulesWithDimensions')[copyIndex()].Aggregation]"
+                    },
+                    "actionGroupName": {
+                        "value": "[variables('actionGroupName')]"
+                    },
+                    "windowSize": {
+                        "value": "[variables('alertRulesWithDimensions')[copyIndex()].WindowSize]"
+                    },
+                    "resourceId": {
+                        "value": "[resourceId(variables('alertRulesWithDimensions')[copyIndex()].ResourceType, variables('alertRulesWithDimensions')[copyIndex()].ResourceName)]"
+                    }
+                }
+            },
+            "copy": {
+                "name": "AlertRulesCopy",
+                "count": "[length(variables('alertRulesWithDimensions'))]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2017-05-10",
+            "name": "apiHostingPlanAutoscaleOnCPURule",
+            "dependsOn": [
+                "apiHostingPlan"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[concat(variables('fundingBuildingBlocksUrl'),'app-service-plan-autoscale.json')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "environmentTag": {
+                        "value": "[parameters('environmentTag')]"
+                    },
+                    "parentBusinessTag": {
+                        "value": "[parameters('parentBusinessTag')]"
+                    },
+                    "portfolioTag": {
+                        "value": "[parameters('portfolioTag')]"
+                    },
+                    "productTag": {
+                        "value": "[parameters('productTag')]"
+                    },
+                    "serviceLineTag": {
+                        "value": "[parameters('serviceLineTag')]"
+                    },
+                    "appServicePlanName": {
+                        "value": "[parameters('apiHostingPlanName')]"
+                    },
+                    "scalingRuleName": {
+                        "value": "[concat(parameters('apiHostingPlanName'), '-CPUScaleRule')]"
+                    },
+                    "defaultCapacity": {
+                        "value": "[parameters('apiHostingPlanMinAutoscaleInstances')]"
+                    },
+                    "minimumCapacity": {
+                        "value": "[parameters('apiHostingPlanMinAutoscaleInstances')]"
+                    },
+                    "maximumCapacity": {
+                        "value": "[parameters('apiHostingPlanMaxAutoscaleInstances')]"
+                    },
+                    "scalingRules": {
+                        "value": [
+                            {
+                                "metricTrigger": {
+                                    "metricName": "CPUPercentage",
+                                    "metricNamespace": "",
+                                    "metricResourceUri": "[resourceId('Microsoft.Web/serverfarms', parameters('apiHostingPlanName'))]",
+                                    "timeGrain": "PT5M",
+                                    "statistic": "Average",
+                                    "timeWindow": "PT10M",
+                                    "timeAggregation": "Average",
+                                    "operator": "GreaterThan",
+                                    "threshold": "[parameters('apiHostingPlanScaleUpCpuThreshhold')]"
+                                },
+                                "scaleAction": {
+                                    "direction": "Increase",
+                                    "type": "ChangeCount",
+                                    "value": "1",
+                                    "cooldown": "PT10M"
+                                }
+                            },
+                            {
+                                "metricTrigger": {
+                                    "metricName": "CPUPercentage",
+                                    "metricNamespace": "",
+                                    "metricResourceUri": "[resourceId('Microsoft.Web/serverfarms', parameters('apiHostingPlanName'))]",
+                                    "timeGrain": "PT5M",
+                                    "statistic": "Average",
+                                    "timeWindow": "PT10M",
+                                    "timeAggregation": "Average",
+                                    "operator": "LessThan",
+                                    "threshold": "[parameters('apiHostingPlanScaleDownCpuThreshhold')]"
+                                },
+                                "scaleAction": {
+                                    "direction": "Decrease",
+                                    "type": "ChangeCount",
+                                    "value": "1",
+                                    "cooldown": "PT10M"
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

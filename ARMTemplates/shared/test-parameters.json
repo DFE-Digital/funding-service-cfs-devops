@@ -1,0 +1,225 @@
+﻿{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "value": "Dev"
+        },
+        "parentBusinessTag": {
+            "value": "Funding and Allocations"
+        },
+        "portfolioTag": {
+            "value": "Education and Skills Funding Agency"
+        },
+        "productTag": {
+            "value": "Calculate Funding Service (CFS)"
+        },
+        "serviceLineTag": {
+            "value": "Funding"
+        },
+        "applicationInsightsName": {
+            "value": "anAppInsightsInstance"
+        },
+        "cosmosAccountName": {
+            "value": "acosmosaccount"
+        },
+        "cosmosDiagsSettingName": {
+            "value": "cosmosDiagSetting"
+        },
+        "cosmosDiagEventHubAuthRuleName": {
+            "value": "cosmosDiagEventHubAuthRule"
+        },
+        "cosmosIPRules": {
+            "value": []
+        },
+        "cacheName": {
+            "value": "aRedisCacheInstance"
+        },
+        "cacheSKUName": {
+            "value": "Standard"
+        },
+        "cacheSKUFamily": {
+            "value": "C"
+        },
+        "cacheSKUCapacity": {
+            "value": 1
+        },
+        "searchName": {
+            "value": "anazuresearchinstance"
+        },
+        "searchSkuName": {
+            "value": "standard"
+        },
+        "searchReplicas": {
+            "value": 2
+        },
+        "searchPartitions": {
+            "value": 1
+        },
+        "apiHostingPlanName": {
+            "value": "anApiHostingPlan"
+        },
+        "apiHostingPlanSku": {
+            "value": "PremiumV2"
+        },
+        "apiHostingPlanCapacity": {
+            "value": 1
+        },
+        "apiHostingPlanSize": {
+            "value": "1"
+        },
+        "apiHostingPlanKind": {
+            "value": "windows"
+        },
+        "apiHostingPlanMinAutoscaleInstances": {
+            "value": 1
+        },
+        "apiHostingPlanMaxAutoscaleInstances": {
+            "value": 3
+        },
+        "apiHostingPlanScaleUpCpuThreshhold": {
+            "value": "60"
+        },
+        "apiHostingPlanScaleDownCpuThreshhold": {
+            "value": "20"
+        },
+        "functionHostingPlanName": {
+            "value": "aFunctionHostingPlan"
+        },
+        "functionHostingPlanSize": {
+            "value": 1
+        },
+        "functionNumberofWorkers": {
+            "value": 1
+        },
+        "functionMaximumElasticWorkerCount": {
+            "value": 1
+        },
+        "sharedAppConfig": {
+            "value": "anAppConfigInstance"
+        },
+        "sharedAppConfigSku": {
+            "value": "Standard"
+        },
+        "keyVaultName": {
+            "value": "aKeyVaultInstance"
+        },
+        "signalRName": {
+            "value": "aSignalRInstance"
+        },
+        "eventHubNamespace": {
+            "value": "AnEventHubInstance"
+        },
+        "sharedStorageName": {
+            "value": "cfstestshrdstr"
+        },
+        "sharedStorageAccountType": {
+            "value": "Standard_LRS"
+        },
+        "sharedStorageKind": {
+            "value": "Storage"
+        },
+        "sharedLogStorageName": {
+            "value": "cfstestshrdstrlogs"
+        },
+        "sharedLogStorageKind": {
+            "value": "Storage"
+        },
+        "sharedFuncStorageName": {
+            "value": "cfstestshrdstrdiags"
+        },
+        "sharedFuncStorageKind": {
+            "value": "Storage"
+        },
+        "sharedServiceBusNamespaceName": {
+            "value": "aSharedServiceBusNamespace"
+        },
+        "graphAccountName": {
+            "value": "agraphcosmosaccount"
+        },
+        "graphDatabaseName": {
+            "value": "GraphContainer"
+        },
+        "graphAccountDefaultConsistencyLevel": {
+            "value": "Session"
+        },
+        "cosmosGraphDiagsSettingName": {
+            "value": "cosmosGraphDiagSetting"
+        },
+        "graphName": {
+            "value": "Graph"
+        },
+        "graphPartitionKeyPaths": {
+            "value": []
+        },
+        "logAnalyticsWorkspaceName": {
+            "value": "ASharedLogAnalyticsNamespace"
+        },
+        "developerServiceBusNamespaces": {
+            "value": ""
+        },
+        "sqlServerName": {
+            "value": "asqlservercfs"
+        },
+        "sqlServerAdminUserName": {
+            "value": "aSQLAdmin"
+        },
+        "sqlServerAdminPassword": {
+            "value": "aSecertP@ssword1"
+        },
+        "sqlServerAzureAdAdmin": {
+            "value": "ADAdmin"
+        },
+        "sqlServerAzureAdObjectID": {
+            "value": "dd1951be-18c0-4084-8587-96efd508a07f"
+        },
+        "threatDetectionEmailAddress": {
+            "value": "fundingdevops@education.gov.uk"
+        },
+        "calcEngineHostingPlanName": {
+            "value": "aCalcFunctionHostingPlan"
+        },
+        "calcEngineHostingPlanSize": {
+            "value": 1
+        },
+        "calcEngineNumberofWorkers": {
+            "value": 1
+        },
+        "calcEngineMaximumElasticWorkerCount": {
+            "value": 1
+        },
+        "allowSQLFuncsSubnet": {
+            "value": false
+        }, 
+        "allowCosmosDBFuncsSubnet": {
+            "value": false
+        },            
+        "dfeT1VNetResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "dfeT1VirtualNetworkName":{
+            "value": "aVirtualNetwork"
+        },
+        "funcsSubnetName": {
+            "value": "aSubnet"
+        },
+        "allowSQLAppSrvSubnet": {
+            "value": false
+        },
+        "appSrvSubnetName": {
+            "value": "aSubnet"
+        },
+        "calcEngineFASubnetName": {
+            "value": "aSubnet"
+        },
+        "sharedSubnetName": {
+            "value": "aSubnet"
+        },
+        "AllowedIpAddressesList" :{
+            "value": []
+        },
+        "TeamsAlertWebhookuri":{
+            "value": "anEmailAddress"
+        }
+    }
+}

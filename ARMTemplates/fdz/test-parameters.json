@@ -1,0 +1,84 @@
+﻿{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "value": "Dev"
+        },
+        "parentBusinessTag": {
+            "value": "Funding and Allocations"
+        },
+        "portfolioTag": {
+            "value": "Education and Skills Funding Agency"
+        },
+        "productTag": {
+            "value": "Calculate Funding Service (CFS)"
+        },
+        "serviceLineTag": {
+            "value": "Funding"
+        },
+        "environmentKey": { 
+            "value": "dev"
+        },
+        "productVersion": {
+            "value": "v2"
+        },
+        "appServiceLogRetentionDays": {
+            "value": "30"
+        },
+        "sendWebLogsToStorage": {
+            "value": false
+        },
+        "sqlServerName": {
+            "value": "ASharedSqlServer"
+        },
+        "logAnalyticsWorkspaceName": {
+            "value": "ALogAnalyticsWorkspace"
+        },
+        "fdzDatabaseSku": {
+            "value": "S0"
+        },
+        "apiHostingPlanName": {
+            "value": "anApiHostingPlan"
+        },		
+        "keyVaultName": {
+            "value": "aKeyVaultInstance"
+        },
+        "applicationInsightsName": {
+            "value": "anAppInsightsInstance"
+        },
+        "sharedLogStorageName": {
+            "value": "aSharedStorageAccountForLogs"
+        },
+        "fdzDatabaseName": {
+            "value": "aFDZdatabase"
+        },
+        "sharedDatabaseMinCapacity": {
+            "value": ""
+        },
+        "SharedDatabaseAutopauseDelay": {
+            "value": "-1"
+        },
+        "intfdzAStoVNet": {
+            "value": false
+        },      
+        "dfeT1VNetResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "dfeT1VirtualNetworkName":{
+            "value": "aVirtualNetwork"
+        },
+        "appSrvSubnetName": {
+            "value": "aSubnet"
+        },
+        "funcsSubnetName": {
+            "value": "aSubnet"
+        },
+        "calcEngineFASubnetName": {
+            "value": "aSubnet"
+        },
+        "ipSecurityRestrictionsEnabled": {
+            "value": false
+        } 
+    }
+}

@@ -1,0 +1,108 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "value": "Dev"
+        },
+        "parentBusinessTag": {
+            "value": "Funding and Allocations"
+        },
+        "portfolioTag": {
+            "value": "Education and Skills Funding Agency"
+        },
+        "productTag": {
+            "value": "Calculate Funding Service (CFS)"
+        },
+        "serviceLineTag": {
+            "value": "Funding"
+        },
+        "environmentKey": {
+            "value": "dev"
+        },
+        "productVersion": {
+            "value": "v2"
+        },
+        "appServiceLogRetentionDays": {
+            "value": "30"
+        },
+        "sendWebLogsToStorage": {
+            "value": true
+        },
+        "FUNCTIONS_EXTENSION_VERSION": {
+            "value": "~3"
+        },
+        "apiHostingPlanName": {
+            "value": "anApiHostingPlan"
+        },
+        "functionHostingPlanName": {
+            "value": "anApiHostingPlan"
+        },		
+        "keyVaultName": {
+            "value": "aKeyVaultInstance"
+        },
+        "applicationInsightsName": {
+            "value": "anAppInsightsInstance"
+        },
+        "sharedLogStorageName": {
+            "value": "ASharedStorageAccountForLogs"
+        },
+        "searchName": {
+            "value": "aSearchInstance"
+        },
+        "spiClientApiEndpoint": {
+            "value": "https://dev-api-customerengagement.platform.education.gov.uk"
+        },
+        "spiAzureBearerTokenOptionsUrl": {
+            "value": "https://login.microsoftonline.com/1234567890/oauth2/v2.0/token"
+        },
+        "spiAzureBearerTokenOptionsScope": {
+            "value": "https://platform.education.gov.uk/1234567890/.default"
+        },
+        "spiAzureBearerTokenOptionsGrantType": {
+            "value": "client_credentails"
+        },
+        "spiAzureBearerTokenOptionsClientId": {
+            "value": "0123456789"
+        },
+        "azureAdAudienceExternal": {
+            "value": "https://anAudience"
+        },
+        "azureAdTenantId": {
+            "value": "0123456789"
+        },
+        "logAnalyticsWorkspaceName": {
+            "value": "alogAnalyticsWorkspace"
+        },
+        "intProvidersAStoVNet": {
+            "value": false
+        },      
+        "dfeT1VNetResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "dfeT1VirtualNetworkName":{
+            "value": "aVirtualNetwork"
+        },
+        "appSrvSubnetName": {
+            "value": "aSubnet"
+        },
+        "intProvidersFAtoVNet": {
+            "value": false
+        },
+        "funcsSubnetName": {
+            "value": "aSubnet"
+        },
+        "calcEngineFASubnetName": {
+            "value": "aSubnet"
+        },
+        "ipSecurityRestrictionsEnabled": {
+            "value": false
+        },
+        "ipSecurityRestrictionsEnabledFA": {
+            "value": false
+        },
+        "UseSQLDB": {
+            "value": false
+        }
+    }
+}

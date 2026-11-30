@@ -1,0 +1,83 @@
+﻿variables:
+  ArmTemplateRoot: '$(System.DefaultWorkingDirectory)\ARMTemplates'
+  ScriptsRoot: '$(System.DefaultWorkingDirectory)\scripts'
+  TransformsRoot: '$(System.DefaultWorkingDirectory)\transforms'
+  ArtifactName: 'CalculateFunding.Shared.ArmTemplates'
+  ScriptsArtifactName: 'CalculateFunding.Scripts'
+  TransformsArtifactName: 'CalculateFunding.Transforms'
+  AzureSubscription: 'dfe-gov-uk ADO to CFS in Azure Dev'
+  TestScriptLocation: '$(System.DefaultWorkingDirectory)\Scripts\Test-ArmTemplate.ps1'
+  TargetResourceGroup: 'rg-t1dv-cfs-v2'
+
+pool:
+  vmImage: windows-2022
+
+trigger:
+  branches:
+    include:
+    - master
+  paths:
+    include:
+      - /AzureDevOps
+      - /ARMTemplates/calcengine
+      - /ARMTemplates/calcs
+      - /ARMTemplates/calculationResults
+      - /ARMTemplates/cosmosscaling
+      - /ARMTemplates/datasets
+      - /ARMTemplates/external
+      - /ARMTemplates/fdz
+      - /ARMTemplates/fdz-editor
+      - /ARMTemplates/graph
+      - /ARMTemplates/idSrv
+      - /ARMTemplates/jobs
+      - /ARMTemplates/notifications
+      - /ARMTemplates/policy
+      - /ARMTemplates/profiling
+      - /ARMTemplates/providers
+      - /ARMTemplates/publishing
+      - /ARMTemplates/releaseManagement
+      - /ARMTemplates/results
+      - /ARMTemplates/shared
+      - /ARMTemplates/specs
+      - /ARMTemplates/users
+
+pr:
+  branches:
+    include:
+    - master
+
+stages:
+- stage: Test
+  jobs:
+    - job: TestAndPublish
+      displayName: Test and publish ARM templates
+      steps:
+      - task: AzurePowerShell@4
+        displayName: 'Test Shared ARM templates'
+        inputs:
+          azureSubscription: ${{ variables.AzureSubscription }}
+          scriptType: filePath
+          scriptPath: ${{ variables.TestScriptLocation }}
+          scriptArguments: -ResourceGroup ${{ variables.TargetResourceGroup }} -BaseDirectory '${{ variables.ArmTemplateRoot }}' -Verbose
+          azurePowerShellVersion: LatestVersion
+
+      - task: PublishPipelineArtifact@1
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+        displayName: Publish Pipeline Artifact
+        inputs:
+          artifactName: '${{ variables.ArtifactName }}'
+          targetPath: '${{ variables.ArmTemplateRoot }}'
+
+      - task: PublishPipelineArtifact@1
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+        displayName: Publish Scripts Artifact
+        inputs:
+          artifact: '${{ variables.ScriptsArtifactName }}'
+          targetPath: '${{ variables.ScriptsRoot }}'
+
+      - task: PublishPipelineArtifact@1
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+        displayName: Publish Transforms Artifact
+        inputs:
+          artifact: '${{ variables.TransformsArtifactName }}'
+          targetPath: '${{ variables.TransformsRoot }}'

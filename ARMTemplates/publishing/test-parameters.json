@@ -1,0 +1,99 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "environmentTag": {
+            "value": "Dev"
+        },
+        "parentBusinessTag": {
+            "value": "Funding and Allocations"
+        },
+        "portfolioTag": {
+            "value": "Education and Skills Funding Agency"
+        },
+        "productTag": {
+            "value": "Calculate Funding Service (CFS)"
+        },
+        "serviceLineTag": {
+            "value": "Funding"
+        },
+        "environmentKey": {
+            "value": "dev"
+        },
+        "productVersion": {
+            "value": "v2"
+        },
+        "appServiceLogRetentionDays": {
+            "value": "30"
+        },
+        "sendWebLogsToStorage": {
+            "value": true
+        },
+        "FUNCTIONS_EXTENSION_VERSION": {
+            "value": "~4"
+        },
+        "apiHostingPlanName": {
+            "value": "anApiHostingPlan"
+        },
+        "functionHostingPlanName": {
+            "value": "anApiHostingPlan"
+        },		
+        "keyVaultName": {
+            "value": "aKeyVaultInstance"
+        },
+        "applicationInsightsName": {
+            "value": "anAppInsightsInstance"
+        },
+        "sharedLogStorageName": {
+            "value": "ASharedStorageAccountForLogs"
+        },
+        "searchName": {
+            "value": "aSearchInstance"
+        },
+        "deletePublishedProviderForbidden": {
+            "value": true
+        },
+        "providerProfilingApiUrl": {
+            "value": "profilingApiUrl"
+        },
+        "providerProfilingAzureBearerTokenClientId": {
+            "value": "0123456789"
+        },
+        "providerProfilingAzureBearerTokenScope": {
+            "value": "allocationprofilingserviceapi"
+        },
+        "logAnalyticsWorkspaceName": {
+            "value": "alogAnalyticsWorkspace"
+        },
+        "intPublishingFAtoVNet": {
+            "value": false
+        },            
+        "dfeT1VNetResourceGroupName": {
+            "value": "aResourceGroup"
+        },
+        "dfeT1VirtualNetworkName":{
+            "value": "aVirtualNetwork"
+        },
+        "funcsSubnetName": {
+            "value": "aSubnet"
+        },
+        "appSrvSubnetName": {
+            "value": "aSubnet"
+        },
+        "intPublishingAStoVNet": {
+            "value": false
+        },
+        "calcEngineFASubnetName": {
+            "value": "aSubnet"
+        },
+        "ipSecurityRestrictionsEnabled": {
+            "value": false
+        },
+        "ipSecurityRestrictionsEnabledFA": {
+            "value": false
+        },
+        "UseSQLDB": {
+            "value": false
+        }
+    }
+}

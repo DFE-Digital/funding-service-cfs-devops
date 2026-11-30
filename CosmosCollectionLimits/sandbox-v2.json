@@ -1,0 +1,91 @@
+{
+    "accounts": [
+        {
+            "name": "cos-t1sb-cfs-v2",
+            "type": "sql",
+            "databases": [
+                {
+                    "name": "calculate-funding",
+                    "collections": [
+                        {
+                            "name": "calcs",
+                            "expectedThroughput": 500
+                        },
+                        {
+                            "name": "calculationresults",
+                            "expectedThroughput": 3000
+                        },
+                        {
+                            "name": "cosmosscalingconfig",
+                            "expectedThroughput": 1100
+                        },
+                        {
+                            "name": "datasetaggregations",
+                            "expectedThroughput": 1100
+                        },
+                        {
+                            "name": "datasets",
+                            "expectedThroughput": 500
+                        },
+                        {
+                            "name": "jobdefinitions",
+                            "expectedThroughput": 1100
+                        },
+                        {
+                            "name": "jobs",
+                            "expectedThroughput": 5000
+                        },
+                        {
+                            "name": "policy",
+                            "expectedThroughput": 1100
+                        },
+                        {
+                            "name": "profiling",
+                            "expectedThroughput": 400
+                        },
+                        {
+                            "name": "providerdatasets",
+                            "expectedThroughput": 2000
+                        },
+                        {
+                            "name": "providerversionsmetadata",
+                            "expectedThroughput": 1100
+                        },
+                        {
+                            "name": "publishedfunding",
+                            "expectedThroughput": 9000
+                        },
+                        {
+                            "name": "specs",
+                            "expectedThroughput": 600
+                        },
+                        {
+                            "name": "templatebuilder",
+                            "expectedThroughput": 1100
+                        },
+                        {
+                            "name": "users",
+                            "expectedThroughput": 400
+                        }
+
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "cfs-t1sb-gph-cdb",
+            "type": "gremlin",
+            "databases": [
+                {
+                    "name": "cfs-t1sb-gph-db",
+                    "collections": [
+                        {
+                            "name": "specs",
+                            "expectedThroughput": 10000
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
